@@ -1,0 +1,123 @@
+# sl-template: anchor
+# sl-when: ANCHOR_ENABLED=true
+# 증빙 해시 앵커(anchor-server) — 원장과 분리된 append-only 해시체인. 죽어도 문서 발급은 안 막힌다(백엔드 outbox).
+#   이미지 = deploy/Dockerfile.node(SERVICE_DIR=anchor-server · USER node=1000). Recreate = 한 파일에 쓰는 자는 하나.
+#   ⚠ 이 PVC 를 앱 DB 로 되만들지 말 것(compose vol-backup 주석) — 분리 저장소라서 의미가 있다.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sl-anchor
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-anchor
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ${STORAGE_CLASS}
+  resources:
+    requests:
+      storage: ${ANCHOR_PVC_SIZE}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sl-anchor
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-anchor
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: sl-anchor
+  ports:
+    - name: http
+      port: 7810
+      targetPort: 7810
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sl-anchor
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-anchor
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sl-anchor
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: safeledger
+        app.kubernetes.io/name: sl-anchor
+        safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: ${IMAGE_ARCH}
+      imagePullSecrets:
+        - name: ${IMAGE_PULL_SECRET_NAME}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: anchor
+          image: ${IMG_ANCHOR}
+          ports:
+            - name: http
+              containerPort: 7810
+          env:
+            - name: ANCHOR_FILE
+              value: "/data/anchor-ledger.jsonl"
+            - name: ANCHOR_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: sl-app
+                  key: ANCHOR_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "${ANCHOR_CPU_REQ}"
+              memory: "${ANCHOR_MEM_REQ}"
+            limits:
+              cpu: "${ANCHOR_CPU_LIM}"
+              memory: "${ANCHOR_MEM_LIM}"
+          readinessProbe:
+            httpGet:
+              path: /anchor/head
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /anchor/head
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 60
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: sl-anchor

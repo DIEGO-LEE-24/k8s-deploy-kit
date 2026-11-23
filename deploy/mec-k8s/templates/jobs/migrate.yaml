@@ -1,0 +1,84 @@
+# sl-job: migrate
+# 마이그레이션 Job — deploy/mec/migrate.mjs 를 그대로 실행(이력 mec_ops.schema_history · 파일+이력 한 트랜잭션 · 세션 잠금 · sha256 대조).
+#   mode = fresh | existing (k8s-deploy.sh 가 --set MIGRATE_MODE 로 넘긴다).
+#   종료코드 = migrate.mjs 그대로: 0 PASS · 1 FAIL · 2 사용법 · 4 다른 배포가 잠금 보유 · 5 이력/파일 불일치 · 6 기준 지문 불일치.
+#   backoffLimit 0 — **자동 재시도 금지**(실패 원인 확인 전 다시 돌리지 않는다). 로그는 7일 남긴다.
+#   --psql 문자열의 큰따옴표 변수는 migrate.mjs 가 bash -c 로 실행할 때 파드 env 에서 풀린다(값이 YAML·출력에 안 남는다).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${JOB_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-migrate
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+    safeledger.kr/migrate-mode: "${MIGRATE_MODE}"
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: safeledger
+        app.kubernetes.io/name: sl-migrate
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: ${IMAGE_ARCH}
+      imagePullSecrets:
+        - name: ${IMAGE_PULL_SECRET_NAME}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: migrate
+          image: ${IMG_OPS}
+          command:
+            - node
+          args:
+            - /opt/sl/deploy/mec/migrate.mjs
+            - --repo
+            - /opt/sl
+            - --psql
+            - 'psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME"'
+            - --mode
+            - ${MIGRATE_MODE}
+            - --deploy-sha
+            - ${DEPLOY_SHA}
+          envFrom:
+            - secretRef:
+                name: sl-db
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sl-db
+                  key: DB_PASSWORD
+            - name: PGSSLMODE
+              value: "${DB_SSLMODE}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "${OPS_CPU_REQ}"
+              memory: "${OPS_MEM_REQ}"
+            limits:
+              cpu: "${OPS_CPU_LIM}"
+              memory: "${OPS_MEM_LIM}"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

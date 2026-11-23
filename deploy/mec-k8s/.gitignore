@@ -1,0 +1,6 @@
+# 환경 값·잠금·실행 기록·빌드 문맥 — 저장소에 넣지 않는다(값 파일은 비밀이 없지만 센터 내부 정보다)
+values.env
+images.lock
+runs/
+build/
+*.env.local

@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# 시험용 kubectl 대역 — 클러스터 없이 k8s-deploy.sh·rollback.sh 의 **순서와 멈춤**을 기록한다.
+#   진짜 kubectl 로 절대 넘기지 않는다(모르는 명령 = 종료 99 + 기록).
+#   기록: $SHIM_LOG 에 한 줄씩(APPLY Kind/이름 … · JOB … · SCALE … · RESTART … · LOGS … · LOCK …)
+#   상태: $SHIM_STATE 폴더(deploy-<이름>.image/.replicas · ingress · sts · lock · job-<이름>)
+#   설정(env):
+#     SHIM_CTX(현재 컨텍스트 · 기본 shim-ctx) · SHIM_PUBLIC_TABLES(기본 0) · SHIM_HISTORY(기본 0)
+#     SHIM_RC_PROBE · SHIM_RC_PROBEVEC · SHIM_RC_BACKUP · SHIM_RC_MIGRATE_FRESH · SHIM_RC_MIGRATE_EXISTING · SHIM_RC_RESTORE (기본 0)
+#     SHIM_PARITY(backend 로그 · 기본 «[schema-parity] 불일치 0») · SHIM_RC_ROLLOUT(기본 0) · SHIM_RC_DRYRUN(기본 0)
+#     SHIM_SECRET_KEYS_<이름>(공백 구분 키 목록 · 없으면 기본 전부) · SHIM_NO_SECRET=<이름>(그 Secret 없음)
+set -u
+LOG="${SHIM_LOG:?}"; ST="${SHIM_STATE:?}"; mkdir -p "$ST"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+log() { echo "$*" >> "$LOG"; }
+args=(); while [ $# -gt 0 ]; do case "$1" in --context|-n|--namespace) shift 2 ;; *) args+=("$1"); shift ;; esac; done
+set -- "${args[@]}"
+jobkind() { case "$1" in sl-probe-vec-*) echo PROBEVEC ;; sl-probe-*) echo PROBE ;; sl-backup-*) echo BACKUP ;; sl-migrate-fresh-*) echo MIGRATE_FRESH ;; sl-migrate-existing-*) echo MIGRATE_EXISTING ;; sl-restore-*) echo RESTORE ;; *) echo OTHER ;; esac; }
+jobrc() { local v="SHIM_RC_$(jobkind "$1")"; echo "${!v:-0}"; }
+has() { local a; for a in "${args[@]}"; do [ "$a" = "$1" ] && return 0; done; return 1; }
+opt() { local i; for ((i=0; i<${#args[@]}; i++)); do case "${args[$i]}" in "$1") echo "${args[$((i+1))]}"; return ;; "$1"=*) echo "${args[$i]#*=}"; return ;; esac; done; }
+cmd="${1:-}"; sub="${2:-}"
+case "$cmd" in
+  config) [ "$sub" = "current-context" ] && { echo "${SHIM_CTX:-shim-ctx}"; exit 0; } ;;
+  auth) echo "${SHIM_CANI:-yes}"; exit 0 ;;
+  apply)
+    files=(); for ((i=1; i<${#args[@]}; i++)); do [ "${args[$i]}" = "-f" ] && files+=("${args[$((i+1))]}"); done
+    if has --dry-run=server; then log "DRYRUN ${#files[@]}"; exit "${SHIM_RC_DRYRUN:-0}"; fi
+    out=$(node "$HERE/apply-parse.mjs" "${files[@]}") || { log "APPLY_PARSE_FAIL"; exit 1; }
+    while IFS='|' read -r kind name image rep mode; do
+      [ -n "$kind" ] || continue
+      log "APPLY $kind/$name${image:+ image=$image}${rep:+ replicas=$rep}${mode:+ mode=$mode}"
+      case "$kind" in
+        Deployment) echo "$image" > "$ST/deploy-$name.image"; echo "$rep" > "$ST/deploy-$name.replicas"; echo x >> "$ST/deploy-$name.revs" ;;
+        StatefulSet) echo "$image" > "$ST/sts-$name" ;;
+        Ingress) touch "$ST/ingress-$name" ;;
+        Job) echo "$mode" > "$ST/job-$name"; log "JOB $name kind=$(jobkind "$name") rc=$(jobrc "$name")" ;;
+      esac
+    done <<< "$out"
+    exit 0 ;;
+  get)
+    what="$sub"; name="${3:-}"; o="$(opt -o)"
+    case "$what" in
+      namespace) echo "namespace/$name"; exit 0 ;;
+      configmaps) exit 0 ;;
+      configmap) [ -f "$ST/lock" ] && { cat "$ST/lock"; exit 0; }; exit 1 ;;
+      job) [ -f "$ST/job-$name" ] || exit 1; [ "$(jobrc "$name")" = "0" ] && echo -n "1|" || echo -n "|1"; exit 0 ;;
+      pods)
+        l="$(opt -l)"
+        if [[ "$l" == job-name=* ]]; then j="${l#job-name=}"; echo -n "$(jobrc "$j")"; exit 0; fi
+        exit 0 ;;
+      ingress) [ -f "$ST/ingress-$name" ] && { echo "ingress.networking.k8s.io/$name"; exit 0; }; exit 1 ;;
+      statefulset) [ -f "$ST/sts-$name" ] || exit 1; [[ "$o" == jsonpath* ]] && cat "$ST/sts-$name" || echo "statefulset.apps/$name"; exit 0 ;;
+      secret)
+        [ "${SHIM_NO_SECRET:-}" = "$name" ] && exit 1
+        if [[ "$o" == go-template* ]]; then v="SHIM_SECRET_KEYS_${name//-/_}"
+          keys="${!v:-DB_HOST DB_PORT DB_NAME DB_USER DB_PASSWORD APP_JWT_SECRET APP_ENC_KEY APP_SEED_SUPER_PASSWORD APP_SEED_ADMIN_PASSWORD APP_COMM_INVITE_PEPPER APP_PUBLIC_URL ANCHOR_KEY}"
+          printf '%s\n' $keys; exit 0; fi
+        echo "secret/$name"; exit 0 ;;
+      deployment)
+        for f in "$ST"/deploy-*.image; do [ -f "$f" ] || continue; n="$(basename "$f" .image)"; n="${n#deploy-}"; echo "$n=$(cat "$f")"; done; exit 0 ;;
+      jobs|pvc|deployment,statefulset,cronjob) exit 0 ;;
+    esac ;;
+  logs)
+    t="$sub"
+    case "$t" in
+      job/*) j="${t#job/}"; k="$(jobkind "$j")"; rc="$(jobrc "$j")"; log "LOGS $j"
+        case "$k" in
+          PROBE|PROBEVEC) echo "PROBE public_tables=${SHIM_PUBLIC_TABLES:-0} history=${SHIM_HISTORY:-0} vector=1 vector_available=1" ;;
+          BACKUP) [ "$rc" = "0" ] && echo "PASS 백업 /backups/backup-pre-deploy-20261102-000000.sql.gz · 1.0M · 표 COPY 80 · 이력 포함 · sha256 0123456789abcdef" || echo "FAIL pg_dump 실패" ;;
+          MIGRATE_*) case "$rc" in 0) echo "판정 PASS — 적용 0 · 해당 없음 0 · 이미 기록 79 · 이력 79/79" ;; 4) echo "LOCKED 다른 배포가 마이그레이션 잠금을 쥐고 있다" ;; 5) echo "MISMATCH 이력과 파일이 맞지 않는다" ;; 6) echo "BASELINE_REFUSED 스키마 지문이 기준과 다르다" ;; *) echo "FAIL V40__x.sql :: ERROR boom" ;; esac ;;
+          RESTORE) [ "$rc" = "0" ] && echo "PASS 복원" || echo "FAIL 복원" ;;
+        esac; exit 0 ;;
+      deployment/sl-backend) log "PARITYLOG"; printf '%s\n' "${SHIM_PARITY-[schema-parity] 불일치 0 · 표 80}"; exit 0 ;;
+      *) exit 0 ;;
+    esac ;;
+  rollout)
+    target="${3:-}"
+    case "$sub" in
+      status) log "ROLLOUT_STATUS $target"; exit "${SHIM_RC_ROLLOUT:-0}" ;;
+      restart) log "RESTART $target"; exit 0 ;;
+      undo) log "UNDO $target"; exit 0 ;;
+      history) n="${target#deployment/}"; c=0; [ -f "$ST/deploy-$n.revs" ] && c=$(wc -l < "$ST/deploy-$n.revs"); for i in $(seq 1 "$c"); do echo "$i         <none>"; done; exit 0 ;;
+    esac ;;
+  scale) n="${sub#deployment/}"; r="$(opt --replicas)"; log "SCALE $n $r"; echo "$r" > "$ST/deploy-$n.replicas"; exit 0 ;;
+  create)
+    case "$sub" in
+      configmap) [ "${3:-}" = "sl-deploy-lock" ] || exit 99; [ -f "$ST/lock" ] && { log "LOCK_BUSY"; exit 1; }; echo "held" > "$ST/lock"; log "LOCK"; exit 0 ;;
+      secret) log "CREATE_SECRET ${4:-}"; exit 0 ;;
+    esac ;;
+  delete)
+    case "$sub" in configmap) rm -f "$ST/lock"; log "UNLOCK"; exit 0 ;; secret) log "DELETE_SECRET ${3:-}"; exit 0 ;; esac ;;
+  label) exit 0 ;;
+esac
+log "SHIM_UNKNOWN $*"; echo "shim kubectl: 모르는 명령 $*" >&2; exit 99

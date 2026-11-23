@@ -1,0 +1,26 @@
+# sl-template: ingress
+# sl-when: TLS_MODE=center
+# 공개 입구 — **언제나 마지막에** apply 한다(k8s-deploy.sh). TLS 는 여기서 끝난다(센터가 준 인증서 Secret).
+#   nginx 주석은 ingress-nginx 일 때만 효과(다른 컨트롤러면 무시됨 — 센터 컨트롤러 종류 UNKNOWN):
+#   본문 상한 = Caddy·백엔드 32MB 와 같게(기본 1m 이면 지식베이스 업로드 413) · 읽기 상한 = 문서 생성 대기.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sl-ingress
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "${INGRESS_BODY_MAX}"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "${INGRESS_READ_TIMEOUT}"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: ${INGRESS_CLASS}
+  tls:
+    - hosts:
+${INGRESS_TLS_HOSTS}
+      secretName: ${TLS_SECRET_NAME}
+  # 이름 목록(tls.hosts·rules) = render.mjs 가 PUBLIC_HOST + PUBLIC_HOST_ALIASES 로 만든다(각 이름 → sl-web:80)
+  rules:
+${INGRESS_RULES}

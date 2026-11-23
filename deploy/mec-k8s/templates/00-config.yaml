@@ -1,0 +1,75 @@
+# sl-template: config
+# 비밀 아닌 앱 설정(compose backend `environment:` 의 비밀 아닌 줄과 같은 뜻) + web(Caddy) 설정.
+#   비밀(DB 비밀번호·JWT·시드 비밀번호·암호화 키·API 키)은 여기 없다 → Secret sl-app(create-secrets.sh) · sl-db.
+#   ★APP_LLM_ROUTE 는 적지 않는다 — 빈 값이면 SpEL 이 죽어 서버가 안 뜬다(compose A-1086 주석). 값이 필요하면 sl-app env 파일에 값과 함께.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sl-backend-config
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+data:
+  SPRING_PROFILES_ACTIVE: "postgres"
+  APP_CORS_ORIGIN: "https://${PUBLIC_HOST}"
+  APP_LLM_PROVIDER: "${APP_LLM_PROVIDER}"
+  OLLAMA_BASE_URL: "${OLLAMA_BASE_URL}"
+  APP_ANCHOR_URL: "${ANCHOR_URL}"
+  APP_DOC_URL: ""
+  APP_MCP_SERVERS: ""
+  APP_AGENT_SKILLS_DIR: "/app/skills"
+  JAVA_TOOL_OPTIONS: "${BACKEND_JAVA_OPTS}"
+  PGSSLMODE: "${DB_SSLMODE}"
+---
+# web = Caddy HTTP 전용(TLS 는 센터 Ingress 에서 끝난다). deploy/Caddyfile 과 같은 보안 헤더·/api 프록시·본문 상한·SPA 폴백.
+#   다른 점: ① 사이트 = :8080(비루트 실행 · 80 대신) ② 클라이언트 IP = Ingress 가 준 X-Forwarded-For 를 «믿는 프록시» 대역에서만 받는다.
+#   compose 는 Caddy 가 맨 앞이라 {remote_host} 로 덮어썼다. K8s 에선 맨 앞이 Ingress 컨트롤러라 그대로 두면 모든 사용자가 컨트롤러 IP 하나가 된다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sl-web-caddy
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+data:
+  Caddyfile: |
+    {
+    	admin off
+    	auto_https off
+    	servers {
+    		trusted_proxies static ${INGRESS_TRUSTED_CIDRS}
+    		trusted_proxies_strict
+    		client_ip_headers X-Forwarded-For
+    	}
+    }
+
+    :8080 {
+    	encode gzip
+
+    	header {
+    		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+    		X-Frame-Options "DENY"
+    		X-Content-Type-Options "nosniff"
+    		Referrer-Policy "strict-origin-when-cross-origin"
+    		Permissions-Policy "camera=(self), geolocation=(self), microphone=(self)"
+    	}
+
+    	handle /api/* {
+    		request_body {
+    			max_size 32MB
+    		}
+    		reverse_proxy sl-backend:8081 {
+    			header_up X-Forwarded-For {client_ip}
+    		}
+    	}
+
+    	handle {
+    		root * /srv
+    		try_files {path} /index.html
+    		file_server
+    	}
+
+    	header /sw.js Cache-Control "no-cache"
+    }

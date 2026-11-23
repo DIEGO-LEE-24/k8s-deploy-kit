@@ -1,0 +1,35 @@
+(sl_tls_auto) {
+}
+(sl_tls_internal) {
+	tls internal
+}
+
+{$DOMAIN} {
+	import sl_tls_{$SL_TLS_MODE:auto}
+	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=15552000; includeSubDomains"
+		X-Frame-Options "DENY"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=(self)"
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 32MB
+		}
+		reverse_proxy backend:8081 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+
+	header /sw.js Cache-Control "no-cache"
+}

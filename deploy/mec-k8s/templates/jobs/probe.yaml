@@ -1,0 +1,67 @@
+# sl-job: probe
+# DB 탐지 Job — public 표 수 · 이력 표(mec_ops.schema_history) 유무 · vector 확장 설치/가능 여부를 한 줄로 낸다(읽기 전용).
+#   PROBE_ENSURE_VECTOR=1 이면(새 DB 첫 배포에서만) vector 확장이 없을 때 CREATE EXTENSION 을 시도한다
+#   (관리형 DB 에서 권한이 없으면 실패 → 배포 중단 · 센터에 확장 설치 요청).
+#   출력 예: PROBE public_tables=0 history=0 vector=1 vector_available=1
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${JOB_NAME}
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-probe
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/part-of: safeledger
+        app.kubernetes.io/name: sl-probe
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      nodeSelector:
+        kubernetes.io/arch: ${IMAGE_ARCH}
+      imagePullSecrets:
+        - name: ${IMAGE_PULL_SECRET_NAME}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: probe
+          image: ${IMG_OPS}
+          command:
+            - /opt/sl/k8s-ops/probe.sh
+          envFrom:
+            - secretRef:
+                name: sl-db
+          env:
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sl-db
+                  key: DB_PASSWORD
+            - name: PGSSLMODE
+              value: "${DB_SSLMODE}"
+            - name: PROBE_ENSURE_VECTOR
+              value: "${PROBE_ENSURE_VECTOR}"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "${OPS_CPU_REQ}"
+              memory: "${OPS_MEM_REQ}"
+            limits:
+              cpu: "${OPS_CPU_LIM}"
+              memory: "${OPS_MEM_LIM}"

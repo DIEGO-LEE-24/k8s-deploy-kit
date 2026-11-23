@@ -1,0 +1,91 @@
+# sl-template: backup-cronjob
+# 정기 백업 — pg_dump(전 스키마 · public + mec_ops 이력) → gzip → sha256 → 백업 PVC · 파일 600 · 보존 BACKUP_KEEP_DAYS 일.
+#   스크립트 = ops 이미지의 /opt/sl/k8s-ops/backup.sh(deploy/mec/backup.sh 와 같은 판정: gzip -t · COPY ≥ 1 · 이력 표 포함).
+#   timeZone 필드 = K8s 1.27+ GA(센터 버전 UNKNOWN — 거절되면 BACKUP_SCHEDULE 을 UTC 로 바꾸고 이 줄을 지울 것).
+#   ⚠ 같은 PVC(ReadWriteOnce)를 쓰는 배포 전 백업 Job 과 겹치면 하나가 대기한다(concurrencyPolicy Forbid 는 CronJob 끼리만).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sl-db-backup
+  namespace: ${NAMESPACE}
+  labels:
+    app.kubernetes.io/part-of: safeledger
+    app.kubernetes.io/name: sl-db-backup
+    safeledger.kr/deploy-sha: "${DEPLOY_SHA8}"
+spec:
+  schedule: "${BACKUP_SCHEDULE}"
+  timeZone: "${BACKUP_TZ}"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 3600
+  successfulJobsHistoryLimit: 7
+  failedJobsHistoryLimit: 7
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 7200
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/part-of: safeledger
+            app.kubernetes.io/name: sl-db-backup
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          nodeSelector:
+            kubernetes.io/arch: ${IMAGE_ARCH}
+          imagePullSecrets:
+            - name: ${IMAGE_PULL_SECRET_NAME}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            fsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: ${IMG_OPS}
+              command:
+                - /opt/sl/k8s-ops/backup.sh
+              args:
+                - scheduled
+              envFrom:
+                - secretRef:
+                    name: sl-db
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: sl-db
+                      key: DB_PASSWORD
+                - name: PGSSLMODE
+                  value: "${DB_SSLMODE}"
+                - name: BACKUP_KEEP_DAYS
+                  value: "${BACKUP_KEEP_DAYS}"
+                - name: TZ
+                  value: "${BACKUP_TZ}"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: "${OPS_CPU_REQ}"
+                  memory: "${OPS_MEM_REQ}"
+                limits:
+                  cpu: "${OPS_CPU_LIM}"
+                  memory: "${OPS_MEM_LIM}"
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: sl-backups
+            - name: tmp
+              emptyDir:
+                sizeLimit: 64Mi

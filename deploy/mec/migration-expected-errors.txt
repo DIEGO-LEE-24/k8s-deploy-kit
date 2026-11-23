@@ -1,0 +1,4 @@
+# 새 빈 DB 에서만 허용하는 마이그레이션 오류(파일 이름 접두|오류 문구) — 2026-11-01 6710be01 깨끗한 DB 에서 되돌림 트랜잭션으로 실측
+# 둘 다 «이미 목표 상태»: 새 DB 는 현재 엔티티로 표가 만들어져 옛 이행 대상이 없다. 파일 전체가 트랜잭션으로 되돌려진다.
+V2__|column "status" of relation "approval_state" does not exist
+V6__|invalid input syntax for type timestamp with time zone: ""
