@@ -1,0 +1,2 @@
+2a3
+> RUN apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap

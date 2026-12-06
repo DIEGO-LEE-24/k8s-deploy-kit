@@ -1,0 +1,6 @@
+TIME                   REASON      MSG
+<nil>                  Scheduled   Successfully assigned web-rebuild/web-before to wsl-gpu
+2026-12-06T21:23:51Z   Pulled      Container image "docker.io/library/sl-web-rebuild:before" already present on machine and can be accessed by the pod
+2026-12-06T21:23:51Z   Created     Container created
+2026-12-06T21:23:51Z   Started     Container started
+2026-12-06T21:23:53Z   BackOff     Back-off restarting failed container web in pod web-before_web-rebuild(ca978089-26ac-4335-9718-90533e7bac07)

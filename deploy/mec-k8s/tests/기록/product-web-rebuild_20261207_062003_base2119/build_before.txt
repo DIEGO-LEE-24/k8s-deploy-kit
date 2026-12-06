@@ -1,0 +1,5 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+sha256:1bfd81eb216b32d91675d5f68ed4389fb8de3bdefd62d94969ba027c6b25cf84

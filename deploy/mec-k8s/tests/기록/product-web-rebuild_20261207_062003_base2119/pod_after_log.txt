@@ -1,0 +1,15 @@
+{"level":"info","ts":1796592041.2959042,"msg":"maxprocs: Leaving GOMAXPROCS=20: CPU quota undefined"}
+{"level":"info","ts":1796592041.2959306,"msg":"GOMEMLIMIT is updated","GOMEMLIMIT":1793219788,"previous":9223372036854775807}
+{"level":"info","ts":1796592041.2959337,"msg":"using config from file","file":"/etc/caddy/Caddyfile"}
+{"level":"info","ts":1796592041.2959354,"msg":"adapted config to JSON","adapter":"caddyfile"}
+{"level":"warn","ts":1796592041.2959378,"logger":"admin","msg":"admin endpoint disabled"}
+{"level":"info","ts":1796592041.2960424,"logger":"http.auto_https","msg":"automatic HTTPS is completely disabled for server","server_name":"srv0"}
+{"level":"info","ts":1796592041.2961516,"logger":"tls.cache.maintenance","msg":"started background certificate maintenance","cache":"0x29f1f2c07580"}
+{"level":"info","ts":1796592041.2988353,"logger":"tls","msg":"cleaning storage unit","storage":"FileStorage:/data/caddy"}
+{"level":"warn","ts":1796592041.2996128,"logger":"http","msg":"HTTP/2 skipped because it requires TLS","network":"tcp","addr":":8080"}
+{"level":"warn","ts":1796592041.29976,"logger":"http","msg":"HTTP/3 skipped because it requires TLS","network":"tcp","addr":":8080"}
+{"level":"info","ts":1796592041.2998126,"logger":"http.log","msg":"server running","name":"srv0","protocols":["h1","h2","h3"]}
+{"level":"info","ts":1796592041.3003087,"msg":"autosaved config (load with --resume flag)","file":"/config/caddy/autosave.json"}
+{"level":"info","ts":1796592041.3004832,"msg":"serving initial configuration"}
+{"level":"info","ts":1796592041.3017092,"logger":"tls","msg":"finished cleaning storage units"}
+Error from server (BadRequest): previous terminated container "web" in pod "web-after" not found

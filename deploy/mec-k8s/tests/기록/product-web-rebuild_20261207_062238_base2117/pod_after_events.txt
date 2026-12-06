@@ -1,0 +1,5 @@
+TIME                   REASON      MSG
+<nil>                  Scheduled   Successfully assigned web-rebuild/web-after to wsl-gpu
+2026-12-06T21:23:17Z   Pulled      Container image "docker.io/library/sl-web-rebuild:after" already present on machine and can be accessed by the pod
+2026-12-06T21:23:17Z   Created     Container created
+2026-12-06T21:23:17Z   Started     Container started

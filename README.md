@@ -89,7 +89,7 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
 
 시험이 모두 통과한 상태에서 2026-11-04 첫 배포를 했고, 두 가지가 첫 배포에서 드러났습니다.
 
-1. **web 파드가 CrashLoop.** 11월 4일 배포에 쓴 web 이미지(공식 `caddy:2-alpine` 기반)의 Caddy 실행 파일에는 낮은 포트를 여는 capability 가 붙어 있었습니다(당일 파드 로그 기준 · 지금 태그의 속성은 따로 확인하지 않음).
+1. **web 파드가 CrashLoop.** 11월 4일 배포에 쓴 web 이미지(공식 `caddy:2-alpine` 기반)의 Caddy 실행 파일에는 낮은 포트를 여는 capability 가 붙어 있었습니다(당시 태그 = caddy 2.11.7-alpine · `cap_net_bind_service=ep` · 아래 12월 7일 재현).
    `allowPrivilegeEscalation: false` 와 `drop: ALL` 을 건 파드에서는 이 파일 실행 자체가 EPERM 으로 막혔습니다.
    8080 을 비루트로 여니 필요 없는 권한이어서 이미지에서 떼어 냈습니다.
 2. **백업이 성공했는데 실패로 보고됨.** 검사 줄 `gzip -dc | grep -q` 에서 grep 이 첫 일치에 끝나면 gzip 이 SIGPIPE 를 받고,
@@ -104,7 +104,16 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
   변이 `M15`(이력 검사를 첫 배포 때의 `grep -q` 로 되돌림)는 O11 에서만 잡히고, 원래 있던 O6(짧은 덤프)으로는 잡히지 않습니다.
 - **`tests/web-image-start.sh`** — 이미지를 `40-web.yaml` 과 같은 권한(사용자 65532 · no-new-privileges · capability 전부 제거 · 읽기 전용 루트)으로 띄워
   8080 응답 200 을 요구합니다. 제품 이미지는 이 저장소에 없어서, CI 의 `web-image-start` 작업은 공개 `caddy:2-alpine` 에
-  파일 capability 를 붙인 판(기동 실패여야 함)과 뗀 판(200 이어야 함)으로 검사 자체를 확인합니다. 배포 후보 제품 이미지에 이 검사를 돌린 기록은 아직 없습니다.
+  파일 capability 를 붙인 판(기동 실패여야 함)과 뗀 판(200 이어야 함)으로 검사 자체를 확인합니다.
+
+2026-12-07 실제 배포 빌드 문맥으로 다시 확인했습니다(`tests/product-web-rebuild.sh` · 기록 `tests/기록/product-web-rebuild_20261207_062238_base2117/`).
+
+- 문맥: 11월 4일 배포에 쓴 web 빌드 폴더(dist 264개 · 이미지 안 Caddyfile · Dockerfile · DEPLOY_SHA 855b7408). 공개 주소 https://safeledger.kr 의 `/`와 메인 번들(646,643바이트)을 GET 해 sha256 이 문맥 dist 와 같음을 확인했습니다. 제품 파일은 이 저장소에 넣지 않습니다.
+- 베이스: 당시 `caddy:2-alpine` 이던 2.11.7-alpine 을 다이제스트로 고정(`sha256:e70b164d…` · `cap_net_bind_service=ep`). 2.11.8(11월 5일 공개)부터 공식 이미지는 `+p` 로 바뀌었습니다.
+- 고치기 전 판(배포 1회차 Dockerfile = `setcap -r` 줄 없음): `web-image-start.sh` FAIL(종료 255 · `operation not permitted`). k3s v1.37.3 단일 노드에 `40-web.yaml` 의 securityContext · 볼륨 · 프로브와 4회차에 렌더한 ConfigMap 의 Caddyfile 로 띄운 파드는 관찰 시점에 재시작 3회 · 마지막 종료 Error 255 · 로그 `exec /usr/bin/caddy: operation not permitted`(첫 배포 때 파드 로그와 같은 문구).
+- 고친 판(4회차 배포 Dockerfile): 검사 PASS · 파드 Ready · 재시작 0 · `/` 응답 본문이 공개 주소 index.html 과 같은 해시 · 응답 헤더 `X-Frame-Options: DENY`(배포 설정) · 화면 경로도 200(index.html 로 돌림).
+- 같은 일을 지금의 `caddy:2-alpine`(2.11.9 · `=p`)으로 하면 고치기 전 판도 기동합니다(기록 `…_062003_base2119/`). 베이스를 태그로 두면 같은 Dockerfile 의 검사 결과가 바뀌므로, 검사는 배포 후보 이미지 자체에 돌려야 합니다. 화면 이미지 Dockerfile(`deploy/mec/build-prebuilt.mjs`)의 베이스는 아직 태그입니다.
+- 다시 만든 이미지라 다이제스트는 배포 이미지(비공개 레지스트리)와 다릅니다. 재배포는 하지 않았고, 이 검사는 아직 배포 절차(`harbor-push.sh`)에 들어 있지 않습니다.
 
 ## 한계
 
