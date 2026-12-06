@@ -111,7 +111,7 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
 - 문맥: 11월 4일 배포에 쓴 web 빌드 폴더(dist 264개 · 이미지 안 Caddyfile · Dockerfile · DEPLOY_SHA 855b7408). 공개 주소 https://safeledger.kr 에서 dist 264개를 모두 GET 해 sha256(64자 전체)이 하나도 빠짐없이 같음을 확인했습니다(같음 264 · 다름 0 · `live_dist_compare.txt`). 다시 빌드한 이미지의 다이제스트는 배포 이미지와 다릅니다(아래). 제품 파일은 이 저장소에 넣지 않습니다.
 - 베이스(재구성): 11월 4일 빌드의 베이스 다이제스트는 기록이 없습니다. Docker Hub 의 푸시 시각으로 그날 `caddy:2-alpine` 이 가리키던 판은 2.11.7-alpine(10월 30일 푸시 · 다음 2.11.8 은 11월 5일)이고, 이 다이제스트로 고정했습니다(`sha256:e70b164d…` · `cap_net_bind_service=ep`). 2.11.8 부터 공식 이미지는 `+p` 로 바뀌었고, 오늘 태그(2.11.9)로는 고치기 전 판도 기동합니다.
 - 고치기 전 판(배포 1회차 Dockerfile = `setcap -r` 줄 없음): 컨테이너는 종료 255(`operation not permitted`)로 끝나고 `web-image-start.sh` 는 FAIL(종료 1). k3s v1.37.3 단일 노드에 `40-web.yaml` 의 securityContext · 볼륨 · 프로브와 4회차에 렌더한 ConfigMap 의 Caddyfile 로 띄운 파드는 관찰 시점에 재시작 3회 · 마지막 종료 Error 255 · 로그 `exec /usr/bin/caddy: operation not permitted`(첫 배포 때 파드 로그와 같은 문구).
-- 고친 판(4회차 배포 Dockerfile): 검사 PASS · 파드 Ready · 재시작 0 · `/` 응답 본문이 공개 주소 index.html 과 같은 해시 · 응답 헤더 `X-Frame-Options: DENY`(배포 설정) · 화면 경로도 200(index.html 로 돌림).
+- 고친 판(4회차 배포 Dockerfile): 검사 PASS · 파드 Ready · 재시작 0 · `/` 응답 200 · 본문 sha256 앞 16자리가 공개 주소 index.html 과 같음(스크립트 `h16` 대조) · 응답 헤더 `X-Frame-Options: DENY`(배포 설정) · 화면 경로도 200(index.html 로 돌림).
 - 같은 일을 지금의 `caddy:2-alpine`(2.11.9 · `=p`)으로 하면 고치기 전 판도 기동합니다(기록 `…_062003_base2119/`). 베이스를 태그로 두면 같은 Dockerfile 의 검사 결과가 바뀌므로, 검사는 배포 후보 이미지 자체에 돌려야 합니다. 화면 이미지 Dockerfile(`deploy/mec/build-prebuilt.mjs`)의 베이스는 아직 태그입니다.
 - 다시 만든 이미지라 다이제스트는 배포 이미지(비공개 레지스트리)와 다릅니다. 재배포는 하지 않았습니다.
 
