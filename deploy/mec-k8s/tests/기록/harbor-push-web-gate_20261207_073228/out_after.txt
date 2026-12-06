@@ -1,0 +1,110 @@
+
+== 1) 산출물 검사(빌드·푸시 전)
+  PASS jar 스탬프 rev=6710be01 dirty=false
+  PASS web 번들 데모 흔적 0
+PASS ops 빌드 문맥 → /tmp/tmp.p8pMGKubRH/build_after/ops-context · 마이그레이션 1 · 파일 7 · 기준 지문 0개
+
+== 2) 빌드(--platform linux/amd64 · 라벨 revision=6710be014332a6d6fcfba56e0c3a175462fb797b)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  3.584kB
+Step 1/4 : FROM busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+ ---> 66a6306db78b
+Step 2/4 : COPY app.jar /app.jar
+ ---> Using cache
+ ---> 807c2904c7f5
+Step 3/4 : ARG GIT_SHA=""
+ ---> Using cache
+ ---> dc769aaeaad6
+Step 4/4 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Using cache
+ ---> 870ce2daf33b
+Successfully built 870ce2daf33b
+Successfully tagged 127.0.0.1:5000/sl/safeledger-backend:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-backend:6710be01
+  web 베이스 caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  5.167kB
+Step 1/7 : FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+ ---> e70b164da81e
+Step 2/7 : RUN apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap
+ ---> Using cache
+ ---> f45800de540c
+Step 3/7 : COPY Caddyfile /etc/caddy/Caddyfile
+ ---> Using cache
+ ---> 3f5d3c3fcbe7
+Step 4/7 : COPY dist /srv
+ ---> Using cache
+ ---> 113433c9064d
+Step 5/7 : ARG GIT_SHA=""
+ ---> Using cache
+ ---> 162a7459efdc
+Step 6/7 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Using cache
+ ---> d7e4781e6ce1
+Step 7/7 : EXPOSE 80 443
+ ---> Using cache
+ ---> 45d2cddf9867
+Successfully built 45d2cddf9867
+Successfully tagged 127.0.0.1:5000/sl/safeledger-web:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-web:6710be01
+  PASS web 이미지 같은 권한 기동(8080 응답 200)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  46.08kB
+Step 1/12 : ARG OPS_BASE=node:22-alpine3.21
+Step 2/12 : FROM ${OPS_BASE}
+ ---> af8023ec8799
+Step 3/12 : RUN apk add --no-cache bash coreutils gzip tzdata postgresql17-client  && psql --version && pg_dump --version
+ ---> Using cache
+ ---> 20c2e8a17e57
+Step 4/12 : WORKDIR /opt/sl
+ ---> Using cache
+ ---> 2827a8bfe2c6
+Step 5/12 : COPY deploy/mec/ deploy/mec/
+ ---> Using cache
+ ---> e7091ab618ca
+Step 6/12 : COPY backend/db-migration/ backend/db-migration/
+ ---> Using cache
+ ---> 5a45324fc351
+Step 7/12 : COPY k8s-ops/ k8s-ops/
+ ---> Using cache
+ ---> 6f6368a1bca4
+Step 8/12 : COPY MANIFEST.txt MANIFEST.txt
+ ---> Using cache
+ ---> 212b5e937f6b
+Step 9/12 : RUN chmod 755 k8s-ops/*.sh && node deploy/mec/migrate.mjs --selftest
+ ---> Using cache
+ ---> 99c1d20f0cdc
+Step 10/12 : ARG GIT_SHA=""
+ ---> Using cache
+ ---> ee79f4971a61
+Step 11/12 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Using cache
+ ---> 18b0d3de9d23
+Step 12/12 : USER 1000
+ ---> Using cache
+ ---> 402a39b669f5
+Successfully built 402a39b669f5
+Successfully tagged 127.0.0.1:5000/sl/safeledger-ops:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-ops:6710be01
+
+== 3) 푸시 → 다이제스트
+PASS images.lock → /tmp/tmp.p8pMGKubRH/lock_after
+  # harbor-push.sh 2026-12-06T22:32:35Z — 이 다이제스트로만 렌더한다(render.mjs --lock)
+  DEPLOY_SHA=6710be014332a6d6fcfba56e0c3a175462fb797b
+  REGISTRY=127.0.0.1:5000/sl
+  IMAGE_ARCH=amd64
+  PLATFORM=linux/amd64
+  BACKEND_DIGEST=sha256:870ce2daf33bb547467aab0dd1b6fa047de54504a51edea9555ad8a73584d02f
+  WEB_DIGEST=sha256:45d2cddf9867bf01a150552a43d55d598a0db3d98b0a97dafbfc3d2ae82f715e
+  WEB_BASE=caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+  OPS_DIGEST=sha256:402a39b669f5db120da28fa6fc08a575ec337297b2c23965222c3afea355080a
+  PUSHED_AT=2026-12-06T22:32:35Z

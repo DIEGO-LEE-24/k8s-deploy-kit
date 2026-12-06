@@ -15,7 +15,7 @@
 | `templates/` | `00-config`(앱 설정·Caddyfile) · `10-storage`(백업·스킬 PVC) · `20-db-selfhosted`(DB_MODE=selfhosted 일 때만) · `30-backend` · `40-web` · `50-anchor`(ANCHOR_ENABLED=true 일 때만) · `60-backup-cronjob` · `90-ingress-{center,certmanager,none}`(TLS_MODE 로 하나) · `jobs/{probe,migrate,backup,restore}` |
 | `check-manifests.mjs` | 렌더 결과 정적 검사(프로브·자원·다이제스트·:latest·비밀·Service 노출·backend 1개 Recreate·비루트) |
 | `create-secrets.sh` | env 파일 → `kubectl create secret generic --from-env-file`(Secret `sl-app`·`sl-db`). YAML 에 비밀 0 |
-| `harbor-push.sh` | 이미지 빌드·푸시 → 다이제스트 → `images.lock`. jar 스탬프 rev ≠ 6710be01 이면 5 · 데모 흔적이면 6 · web 이미지가 파드 권한(65532 · capability 제거 · no-new-privileges)에서 기동 안 하면 푸시 전 7 |
+| `harbor-push.sh` | 이미지 빌드·푸시 → 다이제스트 → `images.lock`. jar 스탬프 rev ≠ 6710be01 이면 5 · 데모 흔적이면 6 · web 이미지가 파드 권한(65532 · capability 제거 · no-new-privileges)에서 기동 안 하면 푸시 전 7 · web 베이스 태그는 빌드 직전 다이제스트로 고정 → lock `WEB_BASE` |
 | `k8s-deploy.sh` | 배포(아래 2절 순서) |
 | `rollback.sh` | `rollout undo`(backend·web). DB 복원은 `SL_CONFIRM_DB_RESTORE=yes` + `--confirm-namespace` 둘 다 있을 때만 |
 | `status.sh` | 상태(쓰기 없음) · 배포 이미지 ↔ lock · 공개 헬스 · 로그 명령 |

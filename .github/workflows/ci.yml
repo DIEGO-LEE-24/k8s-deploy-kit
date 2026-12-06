@@ -57,8 +57,8 @@ jobs:
       - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
         with:
           node-version: 22
-      - name: 고치기 전 web → 푸시 전 종료 7 · 고친 web → 푸시 · images.lock
+      - name: 고치기 전 web → 푸시 전 종료 7 · 고친 web → 푸시 · images.lock · 태그 베이스 → 다이제스트 고정(WEB_BASE)
         run: bash deploy/mec-k8s/tests/harbor-push-web-gate.sh "$RUNNER_TEMP/gate"
       - name: 출력(관문 줄)
         if: always()
-        run: grep -h -E 'PASS web|FAIL|operation not permitted|images.lock' "$RUNNER_TEMP"/gate/out_*.txt || true
+        run: grep -h -E 'PASS web|FAIL|operation not permitted|images.lock|web 베이스|WEB_BASE' "$RUNNER_TEMP"/gate/out_*.txt || true

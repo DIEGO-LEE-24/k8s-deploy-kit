@@ -4,6 +4,7 @@
 #   베이스 = 첫 배포 당시 caddy:2-alpine 이던 2.11.7-alpine 다이제스트(낮은 포트 capability =ep).
 #   backend 는 대역(busybox 위 스탬프 jar) · ops 는 실제 docker/Dockerfile.ops · 제품 저장소는 fixtures/make-src-repo.sh 의 시험용.
 #   기대: 고치기 전 → 종료 7 · 레지스트리 비어 있음 · images.lock 없음 / 고친 뒤 → 종료 0 · images.lock 의 WEB_DIGEST = 레지스트리 다이제스트
+#         · WEB_BASE = 고정한 베이스 / 같은 베이스를 태그로만 적으면 → 빌드 직전 다이제스트로 풀어 그 다이제스트로 빌드 · WEB_BASE 에 남김
 # 사용: harbor-push-web-gate.sh [기록 폴더]   종료: 0 = 기대대로 · 1 = 어긋남
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; K8S="$(cd "$HERE/.." && pwd)"; KIT="$(cd "$K8S/../.." && pwd)"
@@ -30,9 +31,9 @@ printf 'FROM %s\nCOPY app.jar /app.jar\nARG GIT_SHA=""\nLABEL org.opencontainers
 printf '{"rev":"%s"}\n' "$tag" > "$T/art/artifacts.json"
 printf ':8080 {\n\troot * /srv\n\tfile_server\n}\n' > "$T/art/web/Caddyfile"
 echo '<!doctype html><title>gate</title>' > "$T/art/web/dist/index.html"
-web_dockerfile() { # before | after — build-prebuilt.mjs 가 쓰는 줄(c6015fb 전 · 후)에서 베이스만 다이제스트로
+web_dockerfile() { # before | after [베이스] — build-prebuilt.mjs 가 쓰는 줄(c6015fb 전 · 후)에서 베이스만 다이제스트로
 	{
-		echo "FROM $BASE"
+		echo "FROM ${2:-$BASE}"
 		[ "$1" = after ] && echo 'RUN apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap'
 		printf '%s\n' 'COPY Caddyfile /etc/caddy/Caddyfile' 'COPY dist /srv' 'ARG GIT_SHA=""' 'LABEL org.opencontainers.image.revision=$GIT_SHA' 'EXPOSE 80 443'
 	} > "$T/art/web/Dockerfile"
@@ -55,12 +56,22 @@ wd=$(sed -n 's/^WEB_DIGEST=//p' "$T/lock_after" 2> /dev/null)
 rd=$(curl -s -o /dev/null -D - -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json' \
 	"http://127.0.0.1:$PORT/v2/sl/safeledger-web/manifests/$tag" | tr -d '\r' | sed -n 's/^[Dd]ocker-[Cc]ontent-[Dd]igest: //p')
 ok "  ↳ images.lock WEB_DIGEST = 레지스트리의 $tag 다이제스트" "$([ -n "$wd" ] && [ "$wd" = "$rd" ] && echo 1 || echo 0)" "lock=$wd reg=$rd"
+wb=$(sed -n 's/^WEB_BASE=//p' "$T/lock_after" 2> /dev/null)
+ok "  ↳ images.lock WEB_BASE = 고정한 베이스(이미 다이제스트라 그대로)" "$([ "$wb" = "$BASE" ] && echo 1 || echo 0)" "lock=$wb"
+
+TAGBASE="${BASE%@*}"   # 같은 베이스를 태그로만(예: caddy:2.11.7-alpine)
+web_dockerfile after "$TAGBASE"; rc=$(hp tag)
+tb=$(sed -n 's/^WEB_BASE=//p' "$T/lock_tag" 2> /dev/null)
+ok "태그 베이스 $TAGBASE → 종료 0 · WEB_BASE = 태그@sha256 · 빌드에 쓴 Dockerfile 의 FROM 도 그 값" "$([ "$rc" = 0 ] && [[ "$tb" =~ ^${TAGBASE}@sha256:[0-9a-f]{64}$ ]] && grep -qxF "FROM $tb" "$T/build_tag/web.Dockerfile" && echo 1 || echo 0)" "rc=$rc base=$tb"
 echo "  레지스트리: $(catalog)"
 echo "결과: 통과 $pass · 어긋남 $bad"
 if [ -n "$REC" ]; then
 	mkdir -p "$REC"
 	cp "$T/out_before.txt" "$T/out_after.txt" "$REC/" 2> /dev/null
 	[ -e "$T/lock_after" ] && cp "$T/lock_after" "$REC/images.lock.after"
+	[ -e "$T/lock_tag" ] && cp "$T/lock_tag" "$REC/images.lock.tag"
+	[ -e "$T/build_tag/web.Dockerfile" ] && cp "$T/build_tag/web.Dockerfile" "$REC/web.Dockerfile.tag.pinned"
+	cp "$T/out_tag.txt" "$REC/" 2> /dev/null
 	cp "$T/art/web/Dockerfile" "$REC/web.Dockerfile.after"
 fi
 [ "$bad" = 0 ]

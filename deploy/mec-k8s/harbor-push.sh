@@ -12,6 +12,9 @@
 #             (tests/web-image-start.sh · 2026-11-04 첫 배포의 web CrashLoop 재발 방지 · 푸시 전에 멈춘다)
 #         2 = 사용법·값 · 1 = docker 실패
 #   태그 = DEPLOY_SHA 앞 8자(사람이 읽는 이름) · 배포는 언제나 다이제스트로(태그는 움직일 수 있다).
+#   web 빌드 베이스도 같은 이유로 고정: web/Dockerfile 첫 FROM 이 태그면 빌드 직전에 받아 다이제스트로 풀고, 그 다이제스트로 쓴
+#   사본 Dockerfile(빌드 폴더/web.Dockerfile)로 빌드한 뒤 images.lock 에 WEB_BASE 로 남긴다(2026-11-04 첫 배포는 caddy:2-alpine 태그로
+#   빌드해 그날 받은 베이스를 나중에 알 수 없었고, 같은 Dockerfile 이 베이스 판에 따라 기동 · 기동 실패로 갈렸다 — README 12월 7일).
 # 사용: bash deploy/mec-k8s/harbor-push.sh [--artifacts deploy/mec/artifacts] [--mirror-db timescale/timescaledb-ha@sha256:…] [--ops-base node@sha256:…] [--dry-run]
 #   사전: docker login <harbor 호스트>(사람이 · 비밀번호는 --password-stdin) · node deploy/mec/build-prebuilt.mjs --jar … --frontend …
 source "$(dirname "$0")/lib.sh"
@@ -50,7 +53,23 @@ build() { local name="$1"; shift; local ref="$REG/$name:$TAG"
   [ "$lab" = "$SHA" ] || fail 5 "$name 라벨 revision «$lab» ≠ $SHA"
   echo "  PASS 빌드 $ref"; }
 build safeledger-backend "$ART/backend"
-build safeledger-web "$ART/web"
+# web 베이스 고정(위 머리말) — 이미 @sha256 이면 그대로 쓴다
+WEBDF="${SL_K8S_BUILD_DIR:-$K8S_DIR/build}/web.Dockerfile"
+wfrom=$(awk '$1 == "FROM" { for (i = 2; i <= NF; i++) if ($i !~ /^--/) { print $i; exit } }' "$ART/web/Dockerfile")
+[ -n "$wfrom" ] || fail 2 "web/Dockerfile 에 FROM 이 없음"
+if [[ "$wfrom" =~ @sha256:[0-9a-f]{64}$ ]]; then WBASE="$wfrom"
+else
+  "$DOCKER" pull --platform "$PLAT" "$wfrom" > /dev/null || fail 1 "web 베이스 받기 실패 $wfrom"
+  wrepo=$(printf '%s' "$wfrom" | sed 's/:[^/:]*$//')
+  wdigs=$("$DOCKER" image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$wfrom" 2>/dev/null)
+  wd=$( { printf '%s\n' "$wdigs" | grep -E "^(${wrepo}|${wrepo##*/})@"; printf '%s\n' "$wdigs"; } | grep -oE '@sha256:[0-9a-f]{64}' | head -1)
+  [ -n "$wd" ] || fail 1 "web 베이스 다이제스트를 못 읽었다 $wfrom"
+  WBASE="$wfrom$wd"
+fi
+mkdir -p "$(dirname "$WEBDF")"
+awk -v b="$WBASE" '!d && $1 == "FROM" { for (i = 2; i <= NF; i++) if ($i !~ /^--/) { $i = b; break }; d = 1 } { print }' "$ART/web/Dockerfile" > "$WEBDF"
+echo "  web 베이스 $WBASE"
+build safeledger-web -f "$WEBDF" "$ART/web"
 # 올리기 전에 web 후보 이미지를 40-web.yaml 과 같은 권한으로 띄워 본다 — 실패면 아무것도 푸시하지 않는다(종료 7)
 ws=$(bash "$K8S_DIR/tests/web-image-start.sh" "$REG/safeledger-web:$TAG" 2>&1) || { printf '%s\n' "$ws" | sed 's/^/  /' >&2; fail 7 "web 이미지가 파드와 같은 권한에서 기동하지 않음 — 푸시 안 함"; }
 echo "  PASS web 이미지 같은 권한 기동(8080 응답 200)"
@@ -75,7 +94,7 @@ fi
 umask 022
 { echo "# harbor-push.sh $(date -u +%FT%TZ) — 이 다이제스트로만 렌더한다(render.mjs --lock)"
   echo "DEPLOY_SHA=$SHA"; echo "REGISTRY=$REG"; echo "IMAGE_ARCH=$V_IMAGE_ARCH"; echo "PLATFORM=$PLAT"
-  echo "BACKEND_DIGEST=$B"; echo "WEB_DIGEST=$W"; echo "OPS_DIGEST=$O"
+  echo "BACKEND_DIGEST=$B"; echo "WEB_DIGEST=$W"; echo "WEB_BASE=$WBASE"; echo "OPS_DIGEST=$O"
   [ -n "$A" ] && echo "ANCHOR_DIGEST=$A"
   [ -n "$DBD" ] && { echo "DB_IMAGE=$DBI"; echo "DB_DIGEST=$DBD"; }
   echo "PUSHED_AT=$(date -u +%FT%TZ)"; } > "$LOCK_OUT"

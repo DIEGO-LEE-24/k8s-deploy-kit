@@ -54,7 +54,7 @@ Compose 에서 지키던 순서(백업 → 마이그레이션 → 새 판 → �
 | `deploy/mec-k8s/check-manifests.mjs` | 렌더 결과 정적 검사: 프로브, 자원 상한, 다이제스트, `:latest`, 비밀 리터럴, NodePort/LoadBalancer, 비루트 실행 |
 | `deploy/mec-k8s/k8s-deploy.sh` | 위 순서대로 배포 |
 | `deploy/mec-k8s/rollback.sh` | `rollout undo`. DB 복원은 확인 값 두 개를 모두 줘야 실행 |
-| `deploy/mec-k8s/harbor-push.sh` | 이미지 빌드·푸시 → 다이제스트를 `images.lock` 에 기록. 빌드 산출물의 커밋 표식이 배포할 커밋과 다르면 거절 · web 이미지가 파드 권한에서 기동하지 않으면 푸시 전 거절(종료 7) |
+| `deploy/mec-k8s/harbor-push.sh` | 이미지 빌드·푸시 → 다이제스트를 `images.lock` 에 기록. 빌드 산출물의 커밋 표식이 배포할 커밋과 다르면 거절 · web 이미지가 파드 권한에서 기동하지 않으면 푸시 전 거절(종료 7) · web 빌드 베이스 태그는 빌드 직전 다이제스트로 고정해 `WEB_BASE` 로 기록 |
 | `deploy/mec-k8s/create-secrets.sh` | env 파일에서 Secret 을 직접 만듦. YAML 에는 비밀이 없음. 빈 값 줄은 거절 |
 | `deploy/mec-k8s/ops/` | 파드 안에서 도는 백업, 복원, 탐지 스크립트 |
 | `deploy/mec/migrate.mjs` | 마이그레이션 실행기. 적용 이력(파일 sha256, 순서)을 DB 에 남기고 어긋나면 멈춤 |
@@ -117,6 +117,8 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
 
 같은 날 이 검사를 배포 절차에 넣었습니다. `harbor-push.sh` 는 web 이미지를 빌드한 뒤 푸시 전에 `web-image-start.sh` 를 돌리고, 실패면 종료 7 로 아무것도 올리지 않습니다.
 `tests/harbor-push-web-gate.sh`(실제 docker · 로컬 레지스트리 · 당시 베이스 2.11.7 다이제스트)가 고치기 전 판 → 검사 종료 1을 받은 `harbor-push.sh` 종료 7 · 레지스트리 비어 있음 · images.lock 없음, 고친 판 → 종료 0 · images.lock 의 WEB_DIGEST = 레지스트리 다이제스트를 확인합니다(기록 `tests/기록/harbor-push-web-gate_20261207_062944/` · CI `harbor-push-web-gate` 작업). 실제 센터 배포에서 이 관문을 지난 적은 아직 없습니다.
+
+재현이 베이스 판에 따라 갈린 것(2.11.7 실패 · 2.11.9 기동)은 web 빌드 베이스를 태그(`caddy:2-alpine`)로 받은 탓이기도 합니다. 그래서 `harbor-push.sh` 가 web Dockerfile 의 첫 FROM 이 태그면 빌드 직전에 받아 다이제스트로 풀고, 그 다이제스트로 쓴 사본 Dockerfile 로 빌드한 뒤 `images.lock` 에 `WEB_BASE=<태그>@sha256:…` 로 남기게 했습니다(이미 다이제스트면 그대로 기록). 관문 시험에 두 경우를 더해 8개 모두 통과했습니다(기록 `tests/기록/harbor-push-web-gate_20261207_073228/` · `images.lock.tag` · `web.Dockerfile.tag.pinned`). 이것도 실제 센터 배포에서 쓴 적은 아직 없습니다.
 
 ## 한계
 

@@ -87,7 +87,7 @@ export const SCHEMA = {
   // 배포 회차 표식(백엔드 파드 주석) — 배포마다 새 파드가 정확히 한 번 뜨게(같은 이미지 재배포도 스키마 판정 줄이 새로 나온다)
   DEPLOY_RUN_ID: RE(/^[a-z0-9-]{1,40}$/),
 };
-const LOCK_KEYS = ['DEPLOY_SHA', 'REGISTRY', 'IMAGE_ARCH', 'BACKEND_DIGEST', 'WEB_DIGEST', 'OPS_DIGEST', 'ANCHOR_DIGEST', 'DB_IMAGE', 'DB_DIGEST', 'PUSHED_AT', 'PLATFORM'];
+const LOCK_KEYS = ['DEPLOY_SHA', 'REGISTRY', 'IMAGE_ARCH', 'BACKEND_DIGEST', 'WEB_DIGEST', 'OPS_DIGEST', 'ANCHOR_DIGEST', 'DB_IMAGE', 'DB_DIGEST', 'PUSHED_AT', 'PLATFORM', 'WEB_BASE'];
 const SELECTORS = ['DB_MODE', 'TLS_MODE', 'ANCHOR_ENABLED', 'GPU_ENABLED'];
 
 class Refuse extends Error {}
@@ -106,7 +106,7 @@ export function buildValues({ values, lock = null, sets = {} }) {
   if (lock) {
     for (const k of Object.keys(lock)) if (!LOCK_KEYS.includes(k)) problems.push(`모르는 키 ${k}(lock)`);
     for (const k of LOCK_KEYS) {
-      if (!(k in lock) || ['PUSHED_AT', 'PLATFORM'].includes(k)) continue;
+      if (!(k in lock) || ['PUSHED_AT', 'PLATFORM', 'WEB_BASE'].includes(k)) continue;
       const v = vals[k];
       if (v !== undefined && v !== UNKNOWN && v !== '' && v !== lock[k]) problems.push(`lock ≠ values: ${k}(values ${v.slice(0, 20)} · lock ${lock[k].slice(0, 20)})`);
       else vals[k] = lock[k];
