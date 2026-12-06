@@ -46,3 +46,19 @@ jobs:
       - name: (기록용) 공개 caddy:2-alpine 그대로
         run: |
           bash deploy/mec-k8s/tests/web-image-start.sh caddy:2-alpine || echo "기록 - 지금의 공개 이미지는 이 권한에서 기동하지 않음"
+
+  # 배포 절차의 web 기동 관문(2026-12-07 추가) — harbor-push.sh 가 web 이미지를 빌드한 뒤 푸시 전에 같은 권한 기동을 확인한다.
+  #   실제 docker + 로컬 레지스트리(registry:2 다이제스트 고정)로: 고치기 전 판 → 종료 7 · 레지스트리 비어 있음 / 고친 판 → 종료 0 · lock = 레지스트리 다이제스트.
+  harbor-push-web-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+      - name: 고치기 전 web → 푸시 전 종료 7 · 고친 web → 푸시 · images.lock
+        run: bash deploy/mec-k8s/tests/harbor-push-web-gate.sh "$RUNNER_TEMP/gate"
+      - name: 출력(관문 줄)
+        if: always()
+        run: grep -h -E 'PASS web|FAIL|operation not permitted|images.lock' "$RUNNER_TEMP"/gate/out_*.txt || true

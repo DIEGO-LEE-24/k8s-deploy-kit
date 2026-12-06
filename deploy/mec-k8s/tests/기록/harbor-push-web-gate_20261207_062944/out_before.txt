@@ -1,0 +1,62 @@
+
+== 1) 산출물 검사(빌드·푸시 전)
+  PASS jar 스탬프 rev=6710be01 dirty=false
+  PASS web 번들 데모 흔적 0
+PASS ops 빌드 문맥 → /tmp/tmp.3vrmGbQ8dn/build_before/ops-context · 마이그레이션 1 · 파일 7 · 기준 지문 0개
+
+== 2) 빌드(--platform linux/amd64 · 라벨 revision=6710be014332a6d6fcfba56e0c3a175462fb797b)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  3.584kB
+Step 1/4 : FROM busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+1.37.0: Pulling from library/busybox
+68fe9bff2ad4: Pulling fs layer
+68fe9bff2ad4: Download complete
+68fe9bff2ad4: Pull complete
+Digest: sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+Status: Downloaded newer image for busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+ ---> 66a6306db78b
+Step 2/4 : COPY app.jar /app.jar
+ ---> c030f735b840
+Step 3/4 : ARG GIT_SHA=""
+ ---> Running in a40f29f7ce4e
+ ---> Removed intermediate container a40f29f7ce4e
+ ---> cfbb4892a3e8
+Step 4/4 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Running in 31872f1b935e
+ ---> Removed intermediate container 31872f1b935e
+ ---> 0650c860f5d9
+Successfully built 0650c860f5d9
+Successfully tagged 127.0.0.1:5000/sl/safeledger-backend:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-backend:6710be01
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  4.608kB
+Step 1/6 : FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+ ---> e70b164da81e
+Step 2/6 : COPY Caddyfile /etc/caddy/Caddyfile
+ ---> 9c30d2e81619
+Step 3/6 : COPY dist /srv
+ ---> 3590ef20a2b8
+Step 4/6 : ARG GIT_SHA=""
+ ---> Running in f8b937be09ab
+ ---> Removed intermediate container f8b937be09ab
+ ---> 0aed15acd5ba
+Step 5/6 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Running in 6304105511ce
+ ---> Removed intermediate container 6304105511ce
+ ---> 075fe0d0d09a
+Step 6/6 : EXPOSE 80 443
+ ---> Running in eb8b52148b0f
+ ---> Removed intermediate container eb8b52148b0f
+ ---> ceee72f84675
+Successfully built ceee72f84675
+Successfully tagged 127.0.0.1:5000/sl/safeledger-web:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-web:6710be01
+  FAIL 127.0.0.1:5000/sl/safeledger-web:6710be01 · 응답 000 · 상태 exited 종료 255
+  exec /usr/bin/caddy: operation not permitted
+FAIL web 이미지가 파드와 같은 권한에서 기동하지 않음 — 푸시 안 함

@@ -1,0 +1,172 @@
+
+== 1) 산출물 검사(빌드·푸시 전)
+  PASS jar 스탬프 rev=6710be01 dirty=false
+  PASS web 번들 데모 흔적 0
+PASS ops 빌드 문맥 → /tmp/tmp.3vrmGbQ8dn/build_after/ops-context · 마이그레이션 1 · 파일 7 · 기준 지문 0개
+
+== 2) 빌드(--platform linux/amd64 · 라벨 revision=6710be014332a6d6fcfba56e0c3a175462fb797b)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  3.584kB
+Step 1/4 : FROM busybox:1.37.0@sha256:66a6306db78bf2dbf3487f293aa8d6990d8e506fdffab9cc43fe422becf886e4
+ ---> 66a6306db78b
+Step 2/4 : COPY app.jar /app.jar
+ ---> Using cache
+ ---> c030f735b840
+Step 3/4 : ARG GIT_SHA=""
+ ---> Using cache
+ ---> cfbb4892a3e8
+Step 4/4 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Using cache
+ ---> 0650c860f5d9
+Successfully built 0650c860f5d9
+Successfully tagged 127.0.0.1:5000/sl/safeledger-backend:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-backend:6710be01
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  4.608kB
+Step 1/7 : FROM caddy:2.11.7-alpine@sha256:e70b164da81ef698b3ad19af799ea6086ce6d9e48ed4079eb9fe26f6fbf14ee5
+ ---> e70b164da81e
+Step 2/7 : RUN apk add --no-cache libcap && setcap -r /usr/bin/caddy && apk del libcap
+ ---> Using cache
+ ---> f45800de540c
+Step 3/7 : COPY Caddyfile /etc/caddy/Caddyfile
+ ---> 3f5d3c3fcbe7
+Step 4/7 : COPY dist /srv
+ ---> 113433c9064d
+Step 5/7 : ARG GIT_SHA=""
+ ---> Running in f18f37897343
+ ---> Removed intermediate container f18f37897343
+ ---> 162a7459efdc
+Step 6/7 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Running in 81c2c0abbadb
+ ---> Removed intermediate container 81c2c0abbadb
+ ---> d7e4781e6ce1
+Step 7/7 : EXPOSE 80 443
+ ---> Running in 18ab39a10902
+ ---> Removed intermediate container 18ab39a10902
+ ---> 45d2cddf9867
+Successfully built 45d2cddf9867
+Successfully tagged 127.0.0.1:5000/sl/safeledger-web:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-web:6710be01
+  PASS web 이미지 같은 권한 기동(8080 응답 200)
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  46.08kB
+Step 1/12 : ARG OPS_BASE=node:22-alpine3.21
+Step 2/12 : FROM ${OPS_BASE}
+22-alpine3.21: Pulling from library/node
+fb003c71d3fb: Pulling fs layer
+f637881d1138: Pulling fs layer
+de18c5931176: Pulling fs layer
+0c8fa532fea1: Pulling fs layer
+fb003c71d3fb: Download complete
+f637881d1138: Download complete
+f637881d1138: Pull complete
+0c8fa532fea1: Download complete
+269e703d77b7: Download complete
+2c07f3b047f1: Download complete
+de18c5931176: Download complete
+de18c5931176: Pull complete
+fb003c71d3fb: Pull complete
+0c8fa532fea1: Pull complete
+Digest: sha256:af8023ec879993821f6d5b21382ed915622a1b0f1cc03dbeb6804afaf01f8885
+Status: Downloaded newer image for node:22-alpine3.21
+ ---> af8023ec8799
+Step 3/12 : RUN apk add --no-cache bash coreutils gzip tzdata postgresql17-client  && psql --version && pg_dump --version
+ ---> Running in e4c91ebbc318
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/main/x86_64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.21/community/x86_64/APKINDEX.tar.gz
+(1/20) Installing ncurses-terminfo-base (6.5_p20241006-r3)
+(2/20) Installing libncursesw (6.5_p20241006-r3)
+(3/20) Installing readline (8.2.13-r0)
+(4/20) Installing bash (5.2.37-r0)
+Executing bash-5.2.37-r0.post-install
+(5/20) Installing coreutils-env (9.5-r2)
+(6/20) Installing coreutils-fmt (9.5-r2)
+(7/20) Installing coreutils-sha512sum (9.5-r2)
+(8/20) Installing acl-libs (2.3.2-r1)
+(9/20) Installing libattr (2.5.2-r2)
+(10/20) Installing skalibs-libs (2.14.3.0-r0)
+(11/20) Installing utmps-libs (0.1.2.3-r2)
+(12/20) Installing coreutils (9.5-r2)
+(13/20) Installing less (668-r0)
+(14/20) Installing gzip (1.13-r1)
+(15/20) Installing postgresql-common (1.2-r1)
+Executing postgresql-common-1.2-r1.pre-install
+(16/20) Installing lz4-libs (1.10.0-r0)
+(17/20) Installing libpq (17.12-r0)
+(18/20) Installing zstd-libs (1.6.0-r1)
+(19/20) Installing postgresql17-client (17.12-r0)
+(20/20) Installing tzdata (2026f-r0)
+Executing busybox-1.37.0-r13.trigger
+Executing postgresql-common-1.2-r1.trigger
+[91m* Setting postgresql17 as the default version
+[0m[91mWARNING: opening from cache https://dl-cdn.alpinelinux.org/alpine/v3.21/main: No such file or directory
+WARNING: opening from cache https://dl-cdn.alpinelinux.org/alpine/v3.21/community: No such file or directory
+[0mOK: 18 MiB in 37 packages
+psql (PostgreSQL) 17.12
+pg_dump (PostgreSQL) 17.12
+ ---> Removed intermediate container e4c91ebbc318
+ ---> 20c2e8a17e57
+Step 4/12 : WORKDIR /opt/sl
+ ---> Running in 2168fc378e9b
+ ---> Removed intermediate container 2168fc378e9b
+ ---> 2827a8bfe2c6
+Step 5/12 : COPY deploy/mec/ deploy/mec/
+ ---> e7091ab618ca
+Step 6/12 : COPY backend/db-migration/ backend/db-migration/
+ ---> 5a45324fc351
+Step 7/12 : COPY k8s-ops/ k8s-ops/
+ ---> 6f6368a1bca4
+Step 8/12 : COPY MANIFEST.txt MANIFEST.txt
+ ---> 212b5e937f6b
+Step 9/12 : RUN chmod 755 k8s-ops/*.sh && node deploy/mec/migrate.mjs --selftest
+ ---> Running in f324785068a9
+  PASS 단독 BEGIN;/COMMIT; 줄은 주석으로 · 본문 유지
+  PASS 달러 인용 안 END; 는 건드리지 않음
+  PASS CONCURRENTLY → 멈춤
+  PASS 단독 ROLLBACK; → 멈춤
+  PASS ADD VALUE → 멈춤
+  PASS 주석 속 CONCURRENTLY 는 무시
+  PASS 번호 정렬 = 숫자(V9 < V10)
+  PASS 비교: 행 수 감소 → 문제
+  PASS 비교: 표 사라짐 · 제약 사라짐 · 인덱스 사라짐
+  PASS 비교: 남은 파일 0 이면 행 수 증가도 문제(엄격)
+  PASS 저장소 1 개 전부 한 트랜잭션 가능 · 자체 BEGIN/COMMIT 파일 0개(V12…V32)
+migrate selftest: 11 pass, 0 fail
+ ---> Removed intermediate container f324785068a9
+ ---> 99c1d20f0cdc
+Step 10/12 : ARG GIT_SHA=""
+ ---> Running in a1a28008a810
+ ---> Removed intermediate container a1a28008a810
+ ---> ee79f4971a61
+Step 11/12 : LABEL org.opencontainers.image.revision=$GIT_SHA
+ ---> Running in b6ad1d7327af
+ ---> Removed intermediate container b6ad1d7327af
+ ---> 18b0d3de9d23
+Step 12/12 : USER 1000
+ ---> Running in 5bb8f8a76ba2
+ ---> Removed intermediate container 5bb8f8a76ba2
+ ---> 402a39b669f5
+Successfully built 402a39b669f5
+Successfully tagged 127.0.0.1:5000/sl/safeledger-ops:6710be01
+  PASS 빌드 127.0.0.1:5000/sl/safeledger-ops:6710be01
+
+== 3) 푸시 → 다이제스트
+PASS images.lock → /tmp/tmp.3vrmGbQ8dn/lock_after
+  # harbor-push.sh 2026-12-06T21:30:13Z — 이 다이제스트로만 렌더한다(render.mjs --lock)
+  DEPLOY_SHA=6710be014332a6d6fcfba56e0c3a175462fb797b
+  REGISTRY=127.0.0.1:5000/sl
+  IMAGE_ARCH=amd64
+  PLATFORM=linux/amd64
+  BACKEND_DIGEST=sha256:0650c860f5d9246f1d894138c36ff619cedb3ada6e892a7dc83a596ebcfc8c5e
+  WEB_DIGEST=sha256:45d2cddf9867bf01a150552a43d55d598a0db3d98b0a97dafbfc3d2ae82f715e
+  OPS_DIGEST=sha256:402a39b669f5db120da28fa6fc08a575ec337297b2c23965222c3afea355080a
+  PUSHED_AT=2026-12-06T21:30:13Z

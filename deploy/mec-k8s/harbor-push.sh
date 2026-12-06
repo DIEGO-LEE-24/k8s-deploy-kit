@@ -8,6 +8,8 @@
 #     timescaledb-ha     = --mirror-db <원본@sha256:…> 를 주면 받아서 Harbor 로 옮김(센터가 Docker Hub 를 못 볼 때)
 #   거절: 5 = jar 스탬프 rev ≠ DEPLOY_SHA 앞 8자 · dirty ≠ false · artifacts.json rev 불일치 · 이미지 라벨 ≠ DEPLOY_SHA
 #         6 = web 번들에 데모 입장·데모 비밀번호 흔적(build-prebuilt.mjs·smoke.mjs 와 같은 표식)
+#         7 = web 이미지가 파드와 같은 권한(사용자 65532 · capability 전부 제거 · no-new-privileges · 읽기 전용 루트)에서 기동하지 않음
+#             (tests/web-image-start.sh · 2026-11-04 첫 배포의 web CrashLoop 재발 방지 · 푸시 전에 멈춘다)
 #         2 = 사용법·값 · 1 = docker 실패
 #   태그 = DEPLOY_SHA 앞 8자(사람이 읽는 이름) · 배포는 언제나 다이제스트로(태그는 움직일 수 있다).
 # 사용: bash deploy/mec-k8s/harbor-push.sh [--artifacts deploy/mec/artifacts] [--mirror-db timescale/timescaledb-ha@sha256:…] [--ops-base node@sha256:…] [--dry-run]
@@ -49,6 +51,9 @@ build() { local name="$1"; shift; local ref="$REG/$name:$TAG"
   echo "  PASS 빌드 $ref"; }
 build safeledger-backend "$ART/backend"
 build safeledger-web "$ART/web"
+# 올리기 전에 web 후보 이미지를 40-web.yaml 과 같은 권한으로 띄워 본다 — 실패면 아무것도 푸시하지 않는다(종료 7)
+ws=$(bash "$K8S_DIR/tests/web-image-start.sh" "$REG/safeledger-web:$TAG" 2>&1) || { printf '%s\n' "$ws" | sed 's/^/  /' >&2; fail 7 "web 이미지가 파드와 같은 권한에서 기동하지 않음 — 푸시 안 함"; }
+echo "  PASS web 이미지 같은 권한 기동(8080 응답 200)"
 opsargs=(); [ -n "$OPSBASE" ] && opsargs=(--build-arg "OPS_BASE=$OPSBASE")
 build safeledger-ops "${opsargs[@]}" "$OPSCTX"
 [ "$V_ANCHOR_ENABLED" = "true" ] && build safeledger-anchor -f "$REPO/deploy/Dockerfile.node" --build-arg SERVICE_DIR=anchor-server "$REPO"
