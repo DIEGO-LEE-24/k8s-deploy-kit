@@ -63,7 +63,7 @@ bash deploy/mec-k8s/status.sh
 
 - `[schema-parity]` 줄에 ⚠·⛔·«못 잼» 이 있거나 **줄이 없으면** 멈춘다(종료 7). compose 는 «없음» 을 INFO 로 넘겼는데, 여기선 판정 없이 공개하지 않는다.
 - 기존 DB 는 재시작을 따로 하지 않는다 — 배포마다 backend 파드 주석(`safeledger.kr/deploy-run`)이 바뀌어 **정확히 한 번** 새 파드가 뜨고, 그 파드의 기동 로그(마이그레이션 뒤)로 판정한다.
-- backend 는 replicas 1 · `Recreate` 고정: 앱 안 `@Scheduled`(자정 롤오버·배경 작업·개인정보 파기)와 `ddl-auto:update` 가 두 파드에서 동시에 돌면 안 된다. 짧은 중단(재기동 1~2분)이 생긴다.
+- backend 는 replicas 1 · `Recreate` 고정: 앱 안 `@Scheduled`(자정 롤오버·배경 작업·개인정보 파기)와 `ddl-auto:update` 가 두 파드에서 동시에 돌면 안 된다. 재배포 중 서비스 중단이 생긴다(사용자 쪽 중단 시간은 재지 않음).
 - 마이그레이션 Job 은 `backoffLimit: 0` — 자동 재시도 없음(원인 확인 전 다시 돌리지 않는다). `migrate.mjs` 의 advisory lock 이 동시 실행을 막는다.
 - 실패 시 안내: 앱을 이미 바꿨으면 `rollback.sh`, 기존 DB 면 배포 전 백업 이름과 `--with-db` 명령까지 출력.
 

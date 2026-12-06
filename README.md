@@ -112,7 +112,7 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
   배포는 사람이 VPN 안에서 스크립트를 실행하는 방식입니다. Git 변경이 자동으로 클러스터에 반영되는 구조(GitOps)는 아닙니다.
 - 템플릿은 Helm 이나 Kustomize 가 아니라 자체 치환기(`render.mjs`)입니다. 거절 규칙을 넣으려고 그렇게 했는데,
   같은 일을 표준 도구로 할 수 있는지는 비교해 보지 않았습니다.
-- backend 는 `replicas: 1` 에 `Recreate` 입니다. 앱 안의 예약 작업이 두 파드에서 동시에 돌면 안 돼서 그렇고, 재배포 때 1~2분 끊깁니다.
+- backend 는 `replicas: 1` 에 `Recreate` 입니다. 앱 안의 예약 작업이 두 파드에서 동시에 돌면 안 돼서 그렇고, 재배포 중에는 서비스가 끊깁니다(사용자 쪽에서 본 중단 시간은 재지 않았습니다).
 - 스모크 실패 뒤 자동 롤백이 없습니다. 감시와 알림도 이 도구 범위 밖입니다(클러스터 운영 쪽 모니터링에 맡겼습니다).
 - GPU 워크로드는 다루지 않습니다(`GPU_ENABLED=false` 만 허용). 자체 DB 의 고가용성도 없습니다.
 - 운영 클러스터는 하나에서만 써 봤습니다(ingress-nginx, cert-manager). 다른 Ingress 컨트롤러나 PodSecurity 수준에서는 확인하지 않았습니다.
