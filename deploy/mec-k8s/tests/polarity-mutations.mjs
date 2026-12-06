@@ -20,6 +20,9 @@ export const MUTATIONS = [
   { id: 'M5-no-parity-gate', groups: 'H', why: '[schema-parity] ⚠/⛔/못 잼 을 판정하지 않음',
     file: 'k8s-deploy.sh', from: "grep -qE '⚠|⛔|못 잼' && stop 7", to: "grep -qE 'NEVER-MATCHES' && stop 7" },
   // 백업 관문은 두 겹이다(Job 실패 · 백업 파일 이름을 못 읽음). 한 겹만 지우면 다른 겹이 멈추므로 둘 다 지운다.
+  { id: 'M15-backup-hist-grep-q', groups: 'O', why: '백업 이력 검사를 첫 배포(2026-11-04) 방식 gzip -dc | grep -q 로 되돌림 — 큰 정상 덤프를 거짓 FAIL',
+    file: 'ops/backup.sh', from: 'nh=$(gzip -dc "$f" | grep -c \'^COPY mec_ops\\.schema_history \' || true); [ "${nh:-0}" -gt 0 ] ||',
+    to: 'gzip -dc "$f" | grep -q \'^COPY mec_ops\\.schema_history \' ||' },
   { id: 'M6-skip-backup', groups: 'B', why: '기존 DB 백업 실패를 무시(두 관문 모두)',
     file: 'k8s-deploy.sh', from: '|| { tail -3 "$RUN/backup.log"; stop 1 "백업 실패 — 백업 없이 진행하지 않는다"; }', to: '|| true',
     more: [{ from: '[ -n "$BK" ] || stop 1 "백업 파일 이름을 못 읽었다"', to: 'true' }] },

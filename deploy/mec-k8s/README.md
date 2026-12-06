@@ -143,6 +143,6 @@ kubectl --context <ctx> -n <ns> get events --sort-by=.lastTimestamp | tail -30
 
 ```bash
 bash deploy/mec-k8s/tests/k8s-deploy-test.sh      # 순서·멈춤·렌더·비밀·다이제스트·되돌리기·ops·harbor-push·create-secrets (약 4분)
-bash deploy/mec-k8s/tests/polarity.sh             # 변이 14개를 임시 복사본에 하나씩 → 해당 묶음이 FAIL 해야 PASS
+bash deploy/mec-k8s/tests/polarity.sh             # 변이 15개를 임시 복사본에 하나씩 → 해당 묶음이 FAIL 해야 PASS
 node deploy/mec-k8s/lib/yaml-lite.mjs --selftest
 ```

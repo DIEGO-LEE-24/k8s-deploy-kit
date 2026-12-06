@@ -265,7 +265,7 @@ if want O; then echo "O ops 스크립트(파드 안 · 대역 psql·pg_dump)"
   mkdir -p "$T/obin" "$T/bk"
   # psql 대역: 이력 표 질의 → $O_HIST · 그 밖 → 1 ; pg_dump 대역: COPY 줄
   printf '#!/usr/bin/env bash\nq="$*"; [[ "$q" == *mec_ops* ]] && { echo "${O_HIST:-0}"; exit 0; }; [[ "$q" == *pg_stat_user_tables* ]] && { printf "a\\t1\\n"; exit 0; }; echo 1\n' > "$T/obin/psql"
-  printf '#!/usr/bin/env bash\necho "CREATE TABLE public.a (x int);"; echo "COPY public.a (x) FROM stdin;"; echo 1; echo "\\\\."; [ "${O_DUMP_HIST:-0}" = 1 ] && { echo "COPY mec_ops.schema_history (file) FROM stdin;"; echo V1; echo "\\\\."; }; exit 0\n' > "$T/obin/pg_dump"
+  printf '#!/usr/bin/env bash\necho "CREATE TABLE public.a (x int);"; echo "COPY public.a (x) FROM stdin;"; echo 1; echo "\\\\."; [ "${O_DUMP_HIST:-0}" = 1 ] && { echo "COPY mec_ops.schema_history (file) FROM stdin;"; echo V1; echo "\\\\."; }; [ "${O_DUMP_BIG:-0}" = 1 ] && { echo "COPY public.big (x) FROM stdin;"; seq 1 500000; echo "\\\\."; }; exit 0\n' > "$T/obin/pg_dump"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$T/obin/pg_isready"
   printf '#!/usr/bin/env bash\necho "chmod $*" >> "$O_CHLOG"; exec /usr/bin/chmod "$@"\n' > "$T/obin/chmod"
   chmod +x "$T/obin/"*
@@ -281,6 +281,10 @@ if want O; then echo "O ops 스크립트(파드 안 · 대역 psql·pg_dump)"
   ok "O5 DB 에 이력 표가 있는데 덤프에 없으면 FAIL" "$([ "$RC" = 1 ] && grep -q 'mec_ops.schema_history 가 없다' "$OUT" && echo 1 || echo 0)" "rc=$RC"
   ob env O_HIST=1 O_DUMP_HIST=1 bash "$K8S/ops/backup.sh" y
   ok "O6 이력 표 포함 덤프 → PASS «이력 포함»" "$([ "$RC" = 0 ] && grep -q '이력 포함' "$OUT" && echo 1 || echo 0)" "rc=$RC"
+  # O11 = 2026-11-04 첫 배포의 거짓 FAIL 회귀: 이력 표 COPY 뒤에 파이프 버퍼보다 훨씬 큰 표가 붙은 정상 덤프.
+  #   검사가 grep -q(첫 일치에서 끝남)면 gzip -dc 가 SIGPIPE 를 받고 pipefail 이 FAIL 로 올린다. O6 의 짧은 덤프로는 못 잡는다(변이 M15).
+  ob env O_HIST=1 O_DUMP_HIST=1 O_DUMP_BIG=1 bash "$K8S/ops/backup.sh" z
+  ok "O11 이력 표 뒤에 큰 표(약 3MB)가 붙은 정상 덤프 → PASS «이력 포함»(첫 배포 거짓 FAIL 회귀)" "$([ "$RC" = 0 ] && grep -q '이력 포함' "$OUT" && echo 1 || echo 0)" "rc=$RC $(tail -1 "$OUT" | cut -c1-80)"
   ob bash "$K8S/ops/restore.sh" replace "$f"
   ok "O7 restore replace · RESTORE_CONFIRM 없음 → 종료 2" "$([ "$RC" = 2 ] && echo 1 || echo 0)" "rc=$RC"
   ob bash "$K8S/ops/restore.sh" drill /etc/passwd

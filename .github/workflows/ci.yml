@@ -21,3 +21,28 @@ jobs:
       - run: node deploy/mec-k8s/lib/yaml-lite.mjs --selftest
       - run: bash deploy/mec-k8s/tests/k8s-deploy-test.sh
       - run: bash deploy/mec-k8s/tests/polarity.sh
+
+  # web 이미지 기동 검사(2026-12-06 추가) — 2026-11-04 첫 배포의 web CrashLoop(EPERM)을 배포 전에 잡는 검사.
+  #   제품 이미지는 이 저장소에 없으므로, 공개 caddy:2-alpine 위에 낮은 포트용 파일 capability 를 붙인 판 / 뗀 판을 만들어
+  #   40-web.yaml 과 같은 권한(사용자 65532 · no-new-privileges · capability 전부 제거 · 읽기 전용 루트)으로 띄운다.
+  web-image-start:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: 시험 이미지 2개 만들기(capability 붙임 · 뗌)
+        run: |
+          docker pull -q caddy:2-alpine
+          docker image inspect caddy:2-alpine --format '기반 {{index .RepoDigests 0}}'
+          printf 'FROM caddy:2-alpine\nRUN apk add --no-cache libcap > /dev/null && setcap cap_net_bind_service=+ep /usr/bin/caddy && getcap /usr/bin/caddy\n' | docker build --progress=plain -t web-cap:ci - 2>&1 | grep -E 'caddy|ERROR' || true
+          printf 'FROM caddy:2-alpine\nRUN apk add --no-cache libcap > /dev/null && (setcap -r /usr/bin/caddy || true) && echo "getcap: [$(getcap /usr/bin/caddy)]"\n' | docker build --progress=plain -t web-nocap:ci - 2>&1 | grep -E 'getcap|ERROR' || true
+          docker image inspect web-cap:ci web-nocap:ci --format '{{.Id}}' > /dev/null
+      - name: capability 붙은 판 → 같은 권한에서 기동 실패(operation not permitted)여야 함
+        run: |
+          if out=$(bash deploy/mec-k8s/tests/web-image-start.sh web-cap:ci 2>&1); then echo "$out"; echo "기대와 다름: 기동함"; exit 1; fi
+          echo "$out"; echo "$out" | grep -q 'operation not permitted'
+      - name: capability 뗀 판 → 같은 권한에서 8080 응답 200
+        run: bash deploy/mec-k8s/tests/web-image-start.sh web-nocap:ci
+      - name: (기록용) 공개 caddy:2-alpine 그대로
+        run: |
+          bash deploy/mec-k8s/tests/web-image-start.sh caddy:2-alpine || echo "기록 - 지금의 공개 이미지는 이 권한에서 기동하지 않음"
