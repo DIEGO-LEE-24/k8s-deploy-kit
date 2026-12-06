@@ -90,7 +90,7 @@ node deploy/mec-k8s/render.mjs --values deploy/mec-k8s/values.example.env --out 
 
 시험이 모두 통과한 상태에서 2026-11-04 첫 배포를 했고, 두 가지가 첫 배포에서 드러났습니다.
 
-1. **web 파드가 CrashLoop.** 공식 `caddy:2-alpine` 실행 파일에는 낮은 포트를 여는 capability 가 붙어 있습니다.
+1. **web 파드가 CrashLoop.** 11월 4일 배포에 쓴 web 이미지(공식 `caddy:2-alpine` 기반)의 Caddy 실행 파일에는 낮은 포트를 여는 capability 가 붙어 있었습니다(당일 파드 로그 기준 · 지금 태그의 속성은 따로 확인하지 않음).
    `allowPrivilegeEscalation: false` 와 `drop: ALL` 을 건 파드에서는 이 파일 실행 자체가 EPERM 으로 막혔습니다.
    8080 을 비루트로 여니 필요 없는 권한이어서 이미지에서 떼어 냈습니다.
 2. **백업이 성공했는데 실패로 보고됨.** 검사 줄 `gzip -dc | grep -q` 에서 grep 이 첫 일치에 끝나면 gzip 이 SIGPIPE 를 받고,
