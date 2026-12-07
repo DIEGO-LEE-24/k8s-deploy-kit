@@ -1,0 +1,289 @@
+﻿round,ts_kst,ts_utc,target,http,ms,detail
+1,2026-12-07 05:15:02,2026-12-06T20:15:02Z,https://safeledger.kr/,200,184,bytes=3527
+1,2026-12-07 05:15:02,2026-12-06T20:15:02Z,https://www.safeledger.kr/,200,139,bytes=3527
+1,2026-12-07 05:15:03,2026-12-06T20:15:03Z,https://safeledger.kr/api/build,200,46,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+1,2026-12-07 05:15:03,2026-12-06T20:15:03Z,https://safeledger.kr/api/actuator/health,200,37,status=UP
+2,2026-12-07 05:20:03,2026-12-06T20:20:03Z,https://safeledger.kr/,200,435,bytes=3527
+2,2026-12-07 05:20:03,2026-12-06T20:20:03Z,https://www.safeledger.kr/,200,344,bytes=3527
+2,2026-12-07 05:20:03,2026-12-06T20:20:03Z,https://safeledger.kr/api/build,200,167,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+2,2026-12-07 05:20:04,2026-12-06T20:20:04Z,https://safeledger.kr/api/actuator/health,200,159,status=UP
+3,2026-12-07 05:25:03,2026-12-06T20:25:03Z,https://safeledger.kr/,200,201,bytes=3527
+3,2026-12-07 05:25:03,2026-12-06T20:25:03Z,https://www.safeledger.kr/,200,159,bytes=3527
+3,2026-12-07 05:25:03,2026-12-06T20:25:03Z,https://safeledger.kr/api/build,200,50,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+3,2026-12-07 05:25:03,2026-12-06T20:25:03Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+4,2026-12-07 05:30:03,2026-12-06T20:30:03Z,https://safeledger.kr/,200,138,bytes=3527
+4,2026-12-07 05:30:03,2026-12-06T20:30:03Z,https://www.safeledger.kr/,200,111,bytes=3527
+4,2026-12-07 05:30:04,2026-12-06T20:30:04Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+4,2026-12-07 05:30:04,2026-12-06T20:30:04Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+5,2026-12-07 05:35:04,2026-12-06T20:35:04Z,https://safeledger.kr/,200,136,bytes=3527
+5,2026-12-07 05:35:04,2026-12-06T20:35:04Z,https://www.safeledger.kr/,200,136,bytes=3527
+5,2026-12-07 05:35:04,2026-12-06T20:35:04Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+5,2026-12-07 05:35:04,2026-12-06T20:35:04Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+6,2026-12-07 05:40:04,2026-12-06T20:40:04Z,https://safeledger.kr/,200,124,bytes=3527
+6,2026-12-07 05:40:04,2026-12-06T20:40:04Z,https://www.safeledger.kr/,200,95,bytes=3527
+6,2026-12-07 05:40:04,2026-12-06T20:40:04Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+6,2026-12-07 05:40:04,2026-12-06T20:40:04Z,https://safeledger.kr/api/actuator/health,200,40,status=UP
+7,2026-12-07 05:45:04,2026-12-06T20:45:04Z,https://safeledger.kr/,200,134,bytes=3527
+7,2026-12-07 05:45:04,2026-12-06T20:45:04Z,https://www.safeledger.kr/,200,154,bytes=3527
+7,2026-12-07 05:45:05,2026-12-06T20:45:05Z,https://safeledger.kr/api/build,200,67,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+7,2026-12-07 05:45:05,2026-12-06T20:45:05Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+8,2026-12-07 05:50:05,2026-12-06T20:50:05Z,https://safeledger.kr/,200,100,bytes=3527
+8,2026-12-07 05:50:05,2026-12-06T20:50:05Z,https://www.safeledger.kr/,200,102,bytes=3527
+8,2026-12-07 05:50:05,2026-12-06T20:50:05Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+8,2026-12-07 05:50:05,2026-12-06T20:50:05Z,https://safeledger.kr/api/actuator/health,200,44,status=UP
+9,2026-12-07 05:55:05,2026-12-06T20:55:05Z,https://safeledger.kr/,200,153,bytes=3527
+9,2026-12-07 05:55:05,2026-12-06T20:55:05Z,https://www.safeledger.kr/,200,144,bytes=3527
+9,2026-12-07 05:55:05,2026-12-06T20:55:05Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+9,2026-12-07 05:55:05,2026-12-06T20:55:05Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+10,2026-12-07 06:00:05,2026-12-06T21:00:05Z,https://safeledger.kr/,200,118,bytes=3527
+10,2026-12-07 06:00:06,2026-12-06T21:00:06Z,https://www.safeledger.kr/,200,108,bytes=3527
+10,2026-12-07 06:00:06,2026-12-06T21:00:06Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+10,2026-12-07 06:00:06,2026-12-06T21:00:06Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+11,2026-12-07 06:05:06,2026-12-06T21:05:06Z,https://safeledger.kr/,200,180,bytes=3527
+11,2026-12-07 06:05:06,2026-12-06T21:05:06Z,https://www.safeledger.kr/,200,143,bytes=3527
+11,2026-12-07 06:05:06,2026-12-06T21:05:06Z,https://safeledger.kr/api/build,200,54,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+11,2026-12-07 06:05:06,2026-12-06T21:05:06Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+12,2026-12-07 06:10:06,2026-12-06T21:10:06Z,https://safeledger.kr/,200,113,bytes=3527
+12,2026-12-07 06:10:06,2026-12-06T21:10:06Z,https://www.safeledger.kr/,200,96,bytes=3527
+12,2026-12-07 06:10:06,2026-12-06T21:10:06Z,https://safeledger.kr/api/build,200,42,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+12,2026-12-07 06:10:06,2026-12-06T21:10:06Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+13,2026-12-07 06:15:06,2026-12-06T21:15:06Z,https://safeledger.kr/,200,159,bytes=3527
+13,2026-12-07 06:15:07,2026-12-06T21:15:07Z,https://www.safeledger.kr/,200,144,bytes=3527
+13,2026-12-07 06:15:07,2026-12-06T21:15:07Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+13,2026-12-07 06:15:07,2026-12-06T21:15:07Z,https://safeledger.kr/api/actuator/health,200,39,status=UP
+14,2026-12-07 06:20:07,2026-12-06T21:20:07Z,https://safeledger.kr/,200,139,bytes=3527
+14,2026-12-07 06:20:07,2026-12-06T21:20:07Z,https://www.safeledger.kr/,200,115,bytes=3527
+14,2026-12-07 06:20:07,2026-12-06T21:20:07Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+14,2026-12-07 06:20:07,2026-12-06T21:20:07Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+15,2026-12-07 06:25:07,2026-12-06T21:25:07Z,https://safeledger.kr/,200,155,bytes=3527
+15,2026-12-07 06:25:07,2026-12-06T21:25:07Z,https://www.safeledger.kr/,200,120,bytes=3527
+15,2026-12-07 06:25:07,2026-12-06T21:25:07Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+15,2026-12-07 06:25:08,2026-12-06T21:25:08Z,https://safeledger.kr/api/actuator/health,200,34,status=UP
+16,2026-12-07 06:30:08,2026-12-06T21:30:08Z,https://safeledger.kr/,200,279,bytes=3527
+16,2026-12-07 06:30:08,2026-12-06T21:30:08Z,https://www.safeledger.kr/,200,107,bytes=3527
+16,2026-12-07 06:30:08,2026-12-06T21:30:08Z,https://safeledger.kr/api/build,200,42,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+16,2026-12-07 06:30:08,2026-12-06T21:30:08Z,https://safeledger.kr/api/actuator/health,200,37,status=UP
+17,2026-12-07 06:35:08,2026-12-06T21:35:08Z,https://safeledger.kr/,200,172,bytes=3527
+17,2026-12-07 06:35:08,2026-12-06T21:35:08Z,https://www.safeledger.kr/,200,125,bytes=3527
+17,2026-12-07 06:35:08,2026-12-06T21:35:08Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+17,2026-12-07 06:35:08,2026-12-06T21:35:08Z,https://safeledger.kr/api/actuator/health,200,37,status=UP
+18,2026-12-07 06:40:08,2026-12-06T21:40:08Z,https://safeledger.kr/,200,127,bytes=3527
+18,2026-12-07 06:40:09,2026-12-06T21:40:09Z,https://www.safeledger.kr/,200,102,bytes=3527
+18,2026-12-07 06:40:09,2026-12-06T21:40:09Z,https://safeledger.kr/api/build,200,41,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+18,2026-12-07 06:40:09,2026-12-06T21:40:09Z,https://safeledger.kr/api/actuator/health,200,42,status=UP
+19,2026-12-07 06:45:09,2026-12-06T21:45:09Z,https://safeledger.kr/,200,155,bytes=3527
+19,2026-12-07 06:45:09,2026-12-06T21:45:09Z,https://www.safeledger.kr/,200,148,bytes=3527
+19,2026-12-07 06:45:09,2026-12-06T21:45:09Z,https://safeledger.kr/api/build,200,41,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+19,2026-12-07 06:45:09,2026-12-06T21:45:09Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+20,2026-12-07 06:50:09,2026-12-06T21:50:09Z,https://safeledger.kr/,200,894,bytes=3527
+20,2026-12-07 06:50:10,2026-12-06T21:50:10Z,https://www.safeledger.kr/,200,141,bytes=3527
+20,2026-12-07 06:50:10,2026-12-06T21:50:10Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+20,2026-12-07 06:50:10,2026-12-06T21:50:10Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+21,2026-12-07 06:55:09,2026-12-06T21:55:09Z,https://safeledger.kr/,200,156,bytes=3527
+21,2026-12-07 06:55:09,2026-12-06T21:55:09Z,https://www.safeledger.kr/,200,130,bytes=3527
+21,2026-12-07 06:55:10,2026-12-06T21:55:10Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+21,2026-12-07 06:55:10,2026-12-06T21:55:10Z,https://safeledger.kr/api/actuator/health,200,31,status=UP
+22,2026-12-07 07:00:10,2026-12-06T22:00:10Z,https://safeledger.kr/,200,113,bytes=3527
+22,2026-12-07 07:00:10,2026-12-06T22:00:10Z,https://www.safeledger.kr/,200,115,bytes=3527
+22,2026-12-07 07:00:10,2026-12-06T22:00:10Z,https://safeledger.kr/api/build,200,39,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+22,2026-12-07 07:00:10,2026-12-06T22:00:10Z,https://safeledger.kr/api/actuator/health,200,39,status=UP
+23,2026-12-07 07:05:10,2026-12-06T22:05:10Z,https://safeledger.kr/,200,176,bytes=3527
+23,2026-12-07 07:05:10,2026-12-06T22:05:10Z,https://www.safeledger.kr/,200,141,bytes=3527
+23,2026-12-07 07:05:10,2026-12-06T22:05:10Z,https://safeledger.kr/api/build,200,44,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+23,2026-12-07 07:05:10,2026-12-06T22:05:10Z,https://safeledger.kr/api/actuator/health,200,34,status=UP
+24,2026-12-07 07:10:10,2026-12-06T22:10:10Z,https://safeledger.kr/,200,170,bytes=3527
+24,2026-12-07 07:10:11,2026-12-06T22:10:11Z,https://www.safeledger.kr/,200,99,bytes=3527
+24,2026-12-07 07:10:11,2026-12-06T22:10:11Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+24,2026-12-07 07:10:11,2026-12-06T22:10:11Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+25,2026-12-07 07:15:11,2026-12-06T22:15:11Z,https://safeledger.kr/,200,169,bytes=3527
+25,2026-12-07 07:15:11,2026-12-06T22:15:11Z,https://www.safeledger.kr/,200,142,bytes=3527
+25,2026-12-07 07:15:11,2026-12-06T22:15:11Z,https://safeledger.kr/api/build,200,69,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+25,2026-12-07 07:15:11,2026-12-06T22:15:11Z,https://safeledger.kr/api/actuator/health,200,47,status=UP
+26,2026-12-07 07:20:11,2026-12-06T22:20:11Z,https://safeledger.kr/,200,130,bytes=3527
+26,2026-12-07 07:20:11,2026-12-06T22:20:11Z,https://www.safeledger.kr/,200,112,bytes=3527
+26,2026-12-07 07:20:11,2026-12-06T22:20:11Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+26,2026-12-07 07:20:12,2026-12-06T22:20:12Z,https://safeledger.kr/api/actuator/health,200,34,status=UP
+27,2026-12-07 07:25:12,2026-12-06T22:25:12Z,https://safeledger.kr/,200,149,bytes=3527
+27,2026-12-07 07:25:12,2026-12-06T22:25:12Z,https://www.safeledger.kr/,200,133,bytes=3527
+27,2026-12-07 07:25:12,2026-12-06T22:25:12Z,https://safeledger.kr/api/build,200,50,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+27,2026-12-07 07:25:12,2026-12-06T22:25:12Z,https://safeledger.kr/api/actuator/health,200,34,status=UP
+28,2026-12-07 07:30:12,2026-12-06T22:30:12Z,https://safeledger.kr/,200,115,bytes=3527
+28,2026-12-07 07:30:12,2026-12-06T22:30:12Z,https://www.safeledger.kr/,200,176,bytes=3527
+28,2026-12-07 07:30:12,2026-12-06T22:30:12Z,https://safeledger.kr/api/build,200,51,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+28,2026-12-07 07:30:12,2026-12-06T22:30:12Z,https://safeledger.kr/api/actuator/health,200,43,status=UP
+29,2026-12-07 07:35:12,2026-12-06T22:35:12Z,https://safeledger.kr/,200,172,bytes=3527
+29,2026-12-07 07:35:13,2026-12-06T22:35:13Z,https://www.safeledger.kr/,200,122,bytes=3527
+29,2026-12-07 07:35:13,2026-12-06T22:35:13Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+29,2026-12-07 07:35:13,2026-12-06T22:35:13Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+30,2026-12-07 07:40:13,2026-12-06T22:40:13Z,https://safeledger.kr/,200,134,bytes=3527
+30,2026-12-07 07:40:13,2026-12-06T22:40:13Z,https://www.safeledger.kr/,200,124,bytes=3527
+30,2026-12-07 07:40:13,2026-12-06T22:40:13Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+30,2026-12-07 07:40:13,2026-12-06T22:40:13Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+31,2026-12-07 07:45:13,2026-12-06T22:45:13Z,https://safeledger.kr/,200,152,bytes=3527
+31,2026-12-07 07:45:13,2026-12-06T22:45:13Z,https://www.safeledger.kr/,200,126,bytes=3527
+31,2026-12-07 07:45:13,2026-12-06T22:45:13Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+31,2026-12-07 07:45:13,2026-12-06T22:45:13Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+32,2026-12-07 07:50:13,2026-12-06T22:50:13Z,https://safeledger.kr/,200,164,bytes=3527
+32,2026-12-07 07:50:14,2026-12-06T22:50:14Z,https://www.safeledger.kr/,200,114,bytes=3527
+32,2026-12-07 07:50:14,2026-12-06T22:50:14Z,https://safeledger.kr/api/build,200,43,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+32,2026-12-07 07:50:14,2026-12-06T22:50:14Z,https://safeledger.kr/api/actuator/health,200,37,status=UP
+33,2026-12-07 07:55:14,2026-12-06T22:55:14Z,https://safeledger.kr/,200,174,bytes=3527
+33,2026-12-07 07:55:14,2026-12-06T22:55:14Z,https://www.safeledger.kr/,200,113,bytes=3527
+33,2026-12-07 07:55:14,2026-12-06T22:55:14Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+33,2026-12-07 07:55:14,2026-12-06T22:55:14Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+34,2026-12-07 08:00:14,2026-12-06T23:00:14Z,https://safeledger.kr/,200,104,bytes=3527
+34,2026-12-07 08:00:14,2026-12-06T23:00:14Z,https://www.safeledger.kr/,200,101,bytes=3527
+34,2026-12-07 08:00:14,2026-12-06T23:00:14Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+34,2026-12-07 08:00:15,2026-12-06T23:00:15Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+35,2026-12-07 08:05:15,2026-12-06T23:05:15Z,https://safeledger.kr/,200,190,bytes=3527
+35,2026-12-07 08:05:15,2026-12-06T23:05:15Z,https://www.safeledger.kr/,200,125,bytes=3527
+35,2026-12-07 08:05:15,2026-12-06T23:05:15Z,https://safeledger.kr/api/build,200,33,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+35,2026-12-07 08:05:15,2026-12-06T23:05:15Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+36,2026-12-07 08:10:15,2026-12-06T23:10:15Z,https://safeledger.kr/,200,132,bytes=3527
+36,2026-12-07 08:10:15,2026-12-06T23:10:15Z,https://www.safeledger.kr/,200,85,bytes=3527
+36,2026-12-07 08:10:15,2026-12-06T23:10:15Z,https://safeledger.kr/api/build,200,38,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+36,2026-12-07 08:10:15,2026-12-06T23:10:15Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+37,2026-12-07 08:15:15,2026-12-06T23:15:15Z,https://safeledger.kr/,200,134,bytes=3527
+37,2026-12-07 08:15:15,2026-12-06T23:15:15Z,https://www.safeledger.kr/,200,124,bytes=3527
+37,2026-12-07 08:15:16,2026-12-06T23:15:16Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+37,2026-12-07 08:15:16,2026-12-06T23:15:16Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+38,2026-12-07 08:20:16,2026-12-06T23:20:16Z,https://safeledger.kr/,200,118,bytes=3527
+38,2026-12-07 08:20:16,2026-12-06T23:20:16Z,https://www.safeledger.kr/,200,98,bytes=3527
+38,2026-12-07 08:20:16,2026-12-06T23:20:16Z,https://safeledger.kr/api/build,200,43,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+38,2026-12-07 08:20:16,2026-12-06T23:20:16Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+39,2026-12-07 08:25:16,2026-12-06T23:25:16Z,https://safeledger.kr/,200,140,bytes=3527
+39,2026-12-07 08:25:16,2026-12-06T23:25:16Z,https://www.safeledger.kr/,200,118,bytes=3527
+39,2026-12-07 08:25:16,2026-12-06T23:25:16Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+39,2026-12-07 08:25:16,2026-12-06T23:25:16Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+40,2026-12-07 08:30:16,2026-12-06T23:30:16Z,https://safeledger.kr/,200,126,bytes=3527
+40,2026-12-07 08:30:16,2026-12-06T23:30:16Z,https://www.safeledger.kr/,200,110,bytes=3527
+40,2026-12-07 08:30:17,2026-12-06T23:30:17Z,https://safeledger.kr/api/build,200,48,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+40,2026-12-07 08:30:17,2026-12-06T23:30:17Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+41,2026-12-07 08:35:17,2026-12-06T23:35:17Z,https://safeledger.kr/,200,139,bytes=3527
+41,2026-12-07 08:35:17,2026-12-06T23:35:17Z,https://www.safeledger.kr/,200,148,bytes=3527
+41,2026-12-07 08:35:17,2026-12-06T23:35:17Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+41,2026-12-07 08:35:17,2026-12-06T23:35:17Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+42,2026-12-07 08:40:17,2026-12-06T23:40:17Z,https://safeledger.kr/,200,128,bytes=3527
+42,2026-12-07 08:40:17,2026-12-06T23:40:17Z,https://www.safeledger.kr/,200,101,bytes=3527
+42,2026-12-07 08:40:17,2026-12-06T23:40:17Z,https://safeledger.kr/api/build,200,33,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+42,2026-12-07 08:40:17,2026-12-06T23:40:17Z,https://safeledger.kr/api/actuator/health,200,38,status=UP
+43,2026-12-07 08:45:17,2026-12-06T23:45:17Z,https://safeledger.kr/,200,175,bytes=3527
+43,2026-12-07 08:45:17,2026-12-06T23:45:17Z,https://www.safeledger.kr/,200,131,bytes=3527
+43,2026-12-07 08:45:18,2026-12-06T23:45:18Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+43,2026-12-07 08:45:18,2026-12-06T23:45:18Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+44,2026-12-07 08:50:18,2026-12-06T23:50:18Z,https://safeledger.kr/,200,119,bytes=3527
+44,2026-12-07 08:50:18,2026-12-06T23:50:18Z,https://www.safeledger.kr/,200,98,bytes=3527
+44,2026-12-07 08:50:18,2026-12-06T23:50:18Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+44,2026-12-07 08:50:18,2026-12-06T23:50:18Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+45,2026-12-07 08:55:18,2026-12-06T23:55:18Z,https://safeledger.kr/,200,161,bytes=3527
+45,2026-12-07 08:55:18,2026-12-06T23:55:18Z,https://www.safeledger.kr/,200,142,bytes=3527
+45,2026-12-07 08:55:18,2026-12-06T23:55:18Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+45,2026-12-07 08:55:18,2026-12-06T23:55:18Z,https://safeledger.kr/api/actuator/health,200,31,status=UP
+46,2026-12-07 09:00:18,2026-12-07T00:00:18Z,https://safeledger.kr/,200,105,bytes=3527
+46,2026-12-07 09:00:18,2026-12-07T00:00:18Z,https://www.safeledger.kr/,200,100,bytes=3527
+46,2026-12-07 09:00:19,2026-12-07T00:00:19Z,https://safeledger.kr/api/build,200,32,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+46,2026-12-07 09:00:19,2026-12-07T00:00:19Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+47,2026-12-07 09:05:19,2026-12-07T00:05:19Z,https://safeledger.kr/,200,169,bytes=3527
+47,2026-12-07 09:05:19,2026-12-07T00:05:19Z,https://www.safeledger.kr/,200,128,bytes=3527
+47,2026-12-07 09:05:19,2026-12-07T00:05:19Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+47,2026-12-07 09:05:19,2026-12-07T00:05:19Z,https://safeledger.kr/api/actuator/health,200,38,status=UP
+48,2026-12-07 09:10:19,2026-12-07T00:10:19Z,https://safeledger.kr/,200,129,bytes=3527
+48,2026-12-07 09:10:19,2026-12-07T00:10:19Z,https://www.safeledger.kr/,200,116,bytes=3527
+48,2026-12-07 09:10:19,2026-12-07T00:10:19Z,https://safeledger.kr/api/build,200,67,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+48,2026-12-07 09:10:19,2026-12-07T00:10:19Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+49,2026-12-07 09:15:19,2026-12-07T00:15:19Z,https://safeledger.kr/,200,172,bytes=3527
+49,2026-12-07 09:15:20,2026-12-07T00:15:20Z,https://www.safeledger.kr/,200,135,bytes=3527
+49,2026-12-07 09:15:20,2026-12-07T00:15:20Z,https://safeledger.kr/api/build,200,32,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+49,2026-12-07 09:15:20,2026-12-07T00:15:20Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+50,2026-12-07 09:20:20,2026-12-07T00:20:20Z,https://safeledger.kr/,200,127,bytes=3527
+50,2026-12-07 09:20:20,2026-12-07T00:20:20Z,https://www.safeledger.kr/,200,106,bytes=3527
+50,2026-12-07 09:20:20,2026-12-07T00:20:20Z,https://safeledger.kr/api/build,200,45,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+50,2026-12-07 09:20:20,2026-12-07T00:20:20Z,https://safeledger.kr/api/actuator/health,200,33,status=UP
+51,2026-12-07 09:25:20,2026-12-07T00:25:20Z,https://safeledger.kr/,200,172,bytes=3527
+51,2026-12-07 09:25:20,2026-12-07T00:25:20Z,https://www.safeledger.kr/,200,134,bytes=3527
+51,2026-12-07 09:25:20,2026-12-07T00:25:20Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+51,2026-12-07 09:25:21,2026-12-07T00:25:21Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+52,2026-12-07 09:30:21,2026-12-07T00:30:21Z,https://safeledger.kr/,200,124,bytes=3527
+52,2026-12-07 09:30:21,2026-12-07T00:30:21Z,https://www.safeledger.kr/,200,112,bytes=3527
+52,2026-12-07 09:30:21,2026-12-07T00:30:21Z,https://safeledger.kr/api/build,200,44,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+52,2026-12-07 09:30:21,2026-12-07T00:30:21Z,https://safeledger.kr/api/actuator/health,200,63,status=UP
+53,2026-12-07 09:35:21,2026-12-07T00:35:21Z,https://safeledger.kr/,200,143,bytes=3527
+53,2026-12-07 09:35:21,2026-12-07T00:35:21Z,https://www.safeledger.kr/,200,132,bytes=3527
+53,2026-12-07 09:35:21,2026-12-07T00:35:21Z,https://safeledger.kr/api/build,200,43,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+53,2026-12-07 09:35:21,2026-12-07T00:35:21Z,https://safeledger.kr/api/actuator/health,200,40,status=UP
+54,2026-12-07 09:40:21,2026-12-07T00:40:21Z,https://safeledger.kr/,200,125,bytes=3527
+54,2026-12-07 09:40:21,2026-12-07T00:40:21Z,https://www.safeledger.kr/,200,128,bytes=3527
+54,2026-12-07 09:40:22,2026-12-07T00:40:22Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+54,2026-12-07 09:40:22,2026-12-07T00:40:22Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+55,2026-12-07 09:45:22,2026-12-07T00:45:22Z,https://safeledger.kr/,200,162,bytes=3527
+55,2026-12-07 09:45:22,2026-12-07T00:45:22Z,https://www.safeledger.kr/,200,130,bytes=3527
+55,2026-12-07 09:45:22,2026-12-07T00:45:22Z,https://safeledger.kr/api/build,200,36,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+55,2026-12-07 09:45:22,2026-12-07T00:45:22Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+56,2026-12-07 09:50:22,2026-12-07T00:50:22Z,https://safeledger.kr/,200,292,bytes=3527
+56,2026-12-07 09:50:22,2026-12-07T00:50:22Z,https://www.safeledger.kr/,200,135,bytes=3527
+56,2026-12-07 09:50:22,2026-12-07T00:50:22Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+56,2026-12-07 09:50:22,2026-12-07T00:50:22Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
+57,2026-12-07 09:55:22,2026-12-07T00:55:22Z,https://safeledger.kr/,200,144,bytes=3527
+57,2026-12-07 09:55:22,2026-12-07T00:55:22Z,https://www.safeledger.kr/,200,124,bytes=3527
+57,2026-12-07 09:55:22,2026-12-07T00:55:22Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+57,2026-12-07 09:55:22,2026-12-07T00:55:22Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+58,2026-12-07 10:00:22,2026-12-07T01:00:22Z,https://safeledger.kr/,200,132,bytes=3527
+58,2026-12-07 10:00:22,2026-12-07T01:00:22Z,https://www.safeledger.kr/,200,95,bytes=3527
+58,2026-12-07 10:00:22,2026-12-07T01:00:22Z,https://safeledger.kr/api/build,200,51,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+58,2026-12-07 10:00:22,2026-12-07T01:00:22Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+59,2026-12-07 10:05:22,2026-12-07T01:05:22Z,https://safeledger.kr/,200,152,bytes=3527
+59,2026-12-07 10:05:22,2026-12-07T01:05:22Z,https://www.safeledger.kr/,200,118,bytes=3527
+59,2026-12-07 10:05:22,2026-12-07T01:05:22Z,https://safeledger.kr/api/build,200,43,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+59,2026-12-07 10:05:23,2026-12-07T01:05:23Z,https://safeledger.kr/api/actuator/health,200,32,status=UP
+60,2026-12-07 10:10:23,2026-12-07T01:10:23Z,https://safeledger.kr/,200,122,bytes=3527
+60,2026-12-07 10:10:23,2026-12-07T01:10:23Z,https://www.safeledger.kr/,200,96,bytes=3527
+60,2026-12-07 10:10:23,2026-12-07T01:10:23Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+60,2026-12-07 10:10:23,2026-12-07T01:10:23Z,https://safeledger.kr/api/actuator/health,200,39,status=UP
+61,2026-12-07 10:15:23,2026-12-07T01:15:23Z,https://safeledger.kr/,200,145,bytes=3527
+61,2026-12-07 10:15:23,2026-12-07T01:15:23Z,https://www.safeledger.kr/,200,133,bytes=3527
+61,2026-12-07 10:15:23,2026-12-07T01:15:23Z,https://safeledger.kr/api/build,200,44,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+61,2026-12-07 10:15:23,2026-12-07T01:15:23Z,https://safeledger.kr/api/actuator/health,200,42,status=UP
+62,2026-12-07 10:20:23,2026-12-07T01:20:23Z,https://safeledger.kr/,200,111,bytes=3527
+62,2026-12-07 10:20:23,2026-12-07T01:20:23Z,https://www.safeledger.kr/,200,98,bytes=3527
+62,2026-12-07 10:20:23,2026-12-07T01:20:23Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+62,2026-12-07 10:20:24,2026-12-07T01:20:24Z,https://safeledger.kr/api/actuator/health,200,40,status=UP
+63,2026-12-07 10:25:24,2026-12-07T01:25:24Z,https://safeledger.kr/,200,125,bytes=3527
+63,2026-12-07 10:25:24,2026-12-07T01:25:24Z,https://www.safeledger.kr/,200,112,bytes=3527
+63,2026-12-07 10:25:24,2026-12-07T01:25:24Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+63,2026-12-07 10:25:24,2026-12-07T01:25:24Z,https://safeledger.kr/api/actuator/health,200,31,status=UP
+64,2026-12-07 10:30:24,2026-12-07T01:30:24Z,https://safeledger.kr/,200,99,bytes=3527
+64,2026-12-07 10:30:24,2026-12-07T01:30:24Z,https://www.safeledger.kr/,200,105,bytes=3527
+64,2026-12-07 10:30:24,2026-12-07T01:30:24Z,https://safeledger.kr/api/build,200,40,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+64,2026-12-07 10:30:24,2026-12-07T01:30:24Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+65,2026-12-07 10:35:24,2026-12-07T01:35:24Z,https://safeledger.kr/,200,171,bytes=3527
+65,2026-12-07 10:35:24,2026-12-07T01:35:24Z,https://www.safeledger.kr/,200,133,bytes=3527
+65,2026-12-07 10:35:24,2026-12-07T01:35:24Z,https://safeledger.kr/api/build,200,41,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+65,2026-12-07 10:35:25,2026-12-07T01:35:25Z,https://safeledger.kr/api/actuator/health,200,38,status=UP
+66,2026-12-07 10:40:25,2026-12-07T01:40:25Z,https://safeledger.kr/,200,134,bytes=3527
+66,2026-12-07 10:40:25,2026-12-07T01:40:25Z,https://www.safeledger.kr/,200,109,bytes=3527
+66,2026-12-07 10:40:25,2026-12-07T01:40:25Z,https://safeledger.kr/api/build,200,38,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+66,2026-12-07 10:40:25,2026-12-07T01:40:25Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+67,2026-12-07 10:45:25,2026-12-07T01:45:25Z,https://safeledger.kr/,200,173,bytes=3527
+67,2026-12-07 10:45:25,2026-12-07T01:45:25Z,https://www.safeledger.kr/,200,142,bytes=3527
+67,2026-12-07 10:45:25,2026-12-07T01:45:25Z,https://safeledger.kr/api/build,200,37,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+67,2026-12-07 10:45:25,2026-12-07T01:45:25Z,https://safeledger.kr/api/actuator/health,200,36,status=UP
+68,2026-12-07 10:50:25,2026-12-07T01:50:25Z,https://safeledger.kr/,200,145,bytes=3527
+68,2026-12-07 10:50:25,2026-12-07T01:50:25Z,https://www.safeledger.kr/,200,101,bytes=3527
+68,2026-12-07 10:50:26,2026-12-07T01:50:26Z,https://safeledger.kr/api/build,200,41,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+68,2026-12-07 10:50:26,2026-12-07T01:50:26Z,https://safeledger.kr/api/actuator/health,200,43,status=UP
+69,2026-12-07 10:55:26,2026-12-07T01:55:26Z,https://safeledger.kr/,200,179,bytes=3527
+69,2026-12-07 10:55:26,2026-12-07T01:55:26Z,https://www.safeledger.kr/,200,139,bytes=3527
+69,2026-12-07 10:55:26,2026-12-07T01:55:26Z,https://safeledger.kr/api/build,200,46,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+69,2026-12-07 10:55:26,2026-12-07T01:55:26Z,https://safeledger.kr/api/actuator/health,200,40,status=UP
+70,2026-12-07 11:00:26,2026-12-07T02:00:26Z,https://safeledger.kr/,200,136,bytes=3527
+70,2026-12-07 11:00:26,2026-12-07T02:00:26Z,https://www.safeledger.kr/,200,107,bytes=3527
+70,2026-12-07 11:00:26,2026-12-07T02:00:26Z,https://safeledger.kr/api/build,200,34,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+70,2026-12-07 11:00:26,2026-12-07T02:00:26Z,https://safeledger.kr/api/actuator/health,200,35,status=UP
+71,2026-12-07 11:05:26,2026-12-07T02:05:26Z,https://safeledger.kr/,200,157,bytes=3527
+71,2026-12-07 11:05:27,2026-12-07T02:05:27Z,https://www.safeledger.kr/,200,125,bytes=3527
+71,2026-12-07 11:05:27,2026-12-07T02:05:27Z,https://safeledger.kr/api/build,200,32,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+71,2026-12-07 11:05:27,2026-12-07T02:05:27Z,https://safeledger.kr/api/actuator/health,200,31,status=UP
+72,2026-12-07 11:10:27,2026-12-07T02:10:27Z,https://safeledger.kr/,200,163,bytes=3527
+72,2026-12-07 11:10:27,2026-12-07T02:10:27Z,https://www.safeledger.kr/,200,93,bytes=3527
+72,2026-12-07 11:10:27,2026-12-07T02:10:27Z,https://safeledger.kr/api/build,200,35,rev=855b7408 bootedAt=2026-11-04T09:20:44.096Z
+72,2026-12-07 11:10:27,2026-12-07T02:10:27Z,https://safeledger.kr/api/actuator/health,200,30,status=UP
