@@ -1,0 +1,7 @@
+# 정정 (2026-12-07 23시)
+이 실행의 기록 폴더에 `web.Dockerfile.after`라는 이름으로 남은 파일은 실제로는 마지막 「태그 베이스」 시험의 입력이었다
+(첫 줄 `FROM caddy:2.11.7-alpine` · 다이제스트 없음). 당시 스크립트가 after 시험 뒤 같은 파일을 태그 입력으로 덮어쓴 다음
+그 파일을 after라는 이름으로 복사했기 때문이다. 그래서 이름을 `web.Dockerfile.tag`로 바꿨다.
+- after 시험의 입력은 이 실행에서 따로 남지 않았다. 내용은 스크립트 `web_dockerfile after`가 만드는 줄(베이스 = 다이제스트 고정 · setcap -r 포함)이다.
+- 결과 자체(고치기 전 종료 7 · 푸시 전 차단 · 고친 뒤 종료 0 · 태그 베이스 → 태그@sha256 고정)는 out_*.txt · images.lock.* · summary.txt 그대로다.
+- 스크립트는 고쳤다: 각 시험 직전에 그 시험의 web Dockerfile을 web.Dockerfile.before · .after · .tag로 따로 남긴다.

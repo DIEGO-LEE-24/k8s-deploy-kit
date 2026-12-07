@@ -38,7 +38,8 @@ web_dockerfile() { # before | after [베이스] — build-prebuilt.mjs 가 쓰�
 		printf '%s\n' 'COPY Caddyfile /etc/caddy/Caddyfile' 'COPY dist /srv' 'ARG GIT_SHA=""' 'LABEL org.opencontainers.image.revision=$GIT_SHA' 'EXPOSE 80 443'
 	} > "$T/art/web/Dockerfile"
 }
-hp() {
+hp() { # before | after | tag — 그 시험에 넣은 web Dockerfile 을 시험 직전에 따로 남긴다(다음 시험이 같은 파일을 덮어쓰므로)
+	cp "$T/art/web/Dockerfile" "$T/web.Dockerfile.$1"
 	env SL_K8S_SRC_REPO="$SRC" SL_K8S_VALUES="$T/values.env" SL_K8S_BUILD_DIR="$T/build_$1" SL_K8S_LOCK_OUT="$T/lock_$1" \
 		bash "$K8S/harbor-push.sh" --artifacts "$T/art" > "$T/out_$1.txt" 2>&1
 	echo $?
@@ -72,6 +73,6 @@ if [ -n "$REC" ]; then
 	[ -e "$T/lock_tag" ] && cp "$T/lock_tag" "$REC/images.lock.tag"
 	[ -e "$T/build_tag/web.Dockerfile" ] && cp "$T/build_tag/web.Dockerfile" "$REC/web.Dockerfile.tag.pinned"
 	cp "$T/out_tag.txt" "$REC/" 2> /dev/null
-	cp "$T/art/web/Dockerfile" "$REC/web.Dockerfile.after"
+	for k in before after tag; do [ -e "$T/web.Dockerfile.$k" ] && cp "$T/web.Dockerfile.$k" "$REC/"; done
 fi
 [ "$bad" = 0 ]
