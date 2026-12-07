@@ -1,0 +1,86 @@
+# 공개 주소 바깥 감시(읽기 전용) — 이 도구로 배포한 서비스를 30분마다 GET 으로만 확인한다.
+# 실패(200 아님 · 상태 UP 아님 · 응답 없음)면 이 작업이 빨간색으로 끝나고, GitHub 가 예약 실행 실패를 저장소 주인에게 메일로 알린다.
+# backend bootedAt 이 직전 성공 실행과 다르면(재시작 · 재배포) 실패는 아니지만 요약에 「기동 시각 바뀜」으로 적는다.
+# 배포 · 설정 변경은 하지 않는다. 기록은 실행 기록(작업 요약 · 로그)과 아티팩트(90일)로 남는다.
+name: public-watch
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # 30분마다(정각 혼잡을 피해 7분 · 37분) · GitHub 예약 실행은 몇 분 늦을 수 있음
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: public-watch
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: 직전 성공 실행의 bootedAt 받기
+        id: prev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          prev=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/public-watch.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].id // empty' 2>/dev/null || true)
+          booted=""
+          if [ -n "$prev" ]; then
+            gh run download "$prev" -R "$GITHUB_REPOSITORY" -n "public-watch-$prev" -D prev >/dev/null 2>&1 && booted=$(cat prev/booted.txt 2>/dev/null || true)
+          fi
+          echo "booted=$booted" >> "$GITHUB_OUTPUT"
+          echo "직전 성공 실행 ${prev:-없음} · bootedAt ${booted:-모름}"
+
+      - name: 네 주소 GET
+        id: probe
+        run: |
+          set -uo pipefail
+          mkdir -p out; bad=0
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          echo "| 주소 | HTTP | 시간(초) | 값 |" > out/table.md; echo "|---|---|---|---|" >> out/table.md
+          for u in https://safeledger.kr/ https://www.safeledger.kr/ https://safeledger.kr/api/build https://safeledger.kr/api/actuator/health; do
+            code=$(curl -s -o out/body -w '%{http_code} %{time_total}' --max-time 20 -H 'Cache-Control: no-cache' "$u") || code="000 20"
+            set -- $code; http=$1; tt=$2; val=""
+            case "$u" in
+              */api/build) val=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); print("rev=%s bootedAt=%s" % (d.get("rev"), d.get("bootedAt")))' out/body 2>/dev/null || echo "?")
+                python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("bootedAt") or "")' out/body > out/booted.txt 2>/dev/null || true ;;
+              */health) st=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("status", "?"))' out/body 2>/dev/null || echo "?"); val="status=$st"; [ "$st" = UP ] || bad=1 ;;
+              *) val="bytes=$(wc -c < out/body)" ;;
+            esac
+            [ "$http" = 200 ] || bad=1
+            echo "| $u | $http | $tt | $val |" >> out/table.md
+            printf '%s,%s,%s,%s,%s\n' "$now" "$u" "$http" "$tt" "$val" >> out/probe.csv
+          done
+          echo "bad=$bad" >> "$GITHUB_OUTPUT"
+          cat out/table.md
+
+      - name: 요약 · 판정
+        env:
+          PREV: ${{ steps.prev.outputs.booted }}
+          BAD: ${{ steps.probe.outputs.bad }}
+        run: |
+          set -uo pipefail
+          cur=$(cat out/booted.txt 2>/dev/null || true)
+          {
+            echo "### 공개 주소 감시 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            cat out/table.md
+            if [ -n "$PREV" ] && [ -n "$cur" ] && [ "$PREV" != "$cur" ]; then echo; echo "- 기동 시각 바뀜: $PREV → $cur (재시작 또는 재배포)"; fi
+            [ "$BAD" = 0 ] && echo "- 판정: 정상" || echo "- 판정: 실패(200 아님 · 상태 UP 아님 · 응답 없음 중 하나)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ -n "$cur" ] && cp out/booted.txt booted.txt || touch booted.txt
+          [ "$BAD" = 0 ]
+
+      - name: 기록(아티팩트)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: public-watch-${{ github.run_id }}
+          path: |
+            out/probe.csv
+            booted.txt
+          retention-days: 90
